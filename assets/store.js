@@ -1,7 +1,7 @@
 /* Pillar GTM OS data store: loads the datasets once and answers the questions every screen asks.
    Stage (Hot, Warm, Cold) is a fact from the import record, set in build/build_leads.py. The score only orders leads
    inside a stage, and its weights belong to the visitor (the Signal lab writes them, every screen reads them). */
-import { Data } from './core.js?v=20261217f';
+import { Data } from './core.js?v=20261217g';
 
 export const COMMODITIES = ['Aluminum', 'Copper', 'Nickel', 'Zinc', 'Lead', 'Tin', 'Steel', 'Precious metals', 'Battery metals', 'Mixed metals', 'Coffee'];
 export const STAGES = ['Hot', 'Warm', 'Cold'];
@@ -82,6 +82,13 @@ export const Store = {
       .sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage) || (com ? (b.com === com) - (a.com === com) : 0) || b.score - a.score || a.name.localeCompare(b.name));
   },
   price(l) { return Store.prices[l.price] || null; },
+  /** What the last three months did to an example order, at the benchmark price: { usd, on, down }. Null with no price series or a move under 2%.
+      The amount is an example: no public record says how much a firm buys. */
+  swing(l) {
+    const p = Store.price(l), s = p?.series; if (!s || Math.abs(p.chg3) < .02) return null;
+    const [n, on] = EXAMPLE[l.price] || [25, '25 tons'], raw = Math.abs(s.at(-1) - s.at(-4)) * (p.unit === 'kg' ? 1000 : 1) * n, step = 10 ** (Math.floor(Math.log10(raw)) - 1);
+    return { usd: Math.floor(raw / step + .5) * step, on, down: p.chg3 < 0 };
+  },
   /** Upcoming events for a lead: its commodity, its part of the world first. */
   eventsFor(l, n = 2) {
     const home = { uk: 'Europe', ca: 'Americas', us: 'Americas', fda: 'Americas', sba: 'Americas', epa: 'Americas', sg: 'Asia Pacific' }[l.src] || (/United States|Canada|Mexico|Brazil/.test(l.country) ? 'Americas' : /Singapore|Japan|Australia|Korea/.test(l.country) ? 'Asia Pacific' : 'Europe'), scrap = l.com === 'Mixed metals' || l.forms.some(f => /scrap/i.test(f));
@@ -110,6 +117,8 @@ export const Store = {
   },
   counts(rows = Store.leads) { return Object.fromEntries(STAGES.map(s => [s, rows.filter(l => l.stage === s).length])); },
 };
+/** The example order: one container of coffee, a round lot of bullion, 25 tons of any other metal. */
+const EXAMPLE = { 'Coffee, arabica': [19, 'a 19-ton container'], 'Coffee, robusta': [19, 'a 19-ton container'], Gold: [100, '100 ounces'], Platinum: [100, '100 ounces'], Silver: [5000, '5,000 ounces'] };
 const money = n => n >= 1e6 ? `$${(n / 1e6).toFixed(1).replace('.0', '')} million` : `$${n.toLocaleString('en-US')}`;
 /** A federal small business loan: [total, latest month, jobs]. */
 export const loanText = l => `Approved for ${money(l.loan[0])} in federal small business loans, latest ${monthName(l.loan[1])}${l.loan[2] ? `. ${l.loan[2]} ${l.loan[2] === 1 ? 'job' : 'jobs'}` : ''}`;

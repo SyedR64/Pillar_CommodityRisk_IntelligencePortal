@@ -2,9 +2,9 @@
 <script type="module">
 /* Does the chat rank and describe every lead as the site does? Compares assets/store.js with tests/parity.json, which
    "python tests/parity.py" writes from api/_gtm.py. */
-import { Store } from '../assets/store.js?v=20261217f';
+import { Store } from '../assets/store.js?v=20261217g';
 await Store.ready(); Store.resetWeights();
-const P = await (await fetch('parity.json', { cache: 'no-store' })).json(), bad = Store.leads.filter(l => P[l.id]?.[0] !== l.score || P[l.id]?.[1] !== Store.reason(l));
+const P = await (await fetch('parity.json', { cache: 'no-store' })).json(), bad = Store.leads.filter(l => P[l.id]?.[0] !== l.score || P[l.id]?.[1] !== Store.reason(l) || JSON.stringify(P[l.id][2]) !== JSON.stringify(Object.values(Store.swing(l) || {})));
 const order = Store.find({ stage: 'Hot' }).map(l => l.id).join(), same = order === P._hot.join();
 window.result = { leads: Store.leads.length, differ: bad.length, hotOrderSame: same, examples: bad.slice(0, 5).map(l => [l.name, l.score, Store.reason(l), P[l.id]]) };
 document.getElementById('o').textContent = JSON.stringify(window.result, null, 2);

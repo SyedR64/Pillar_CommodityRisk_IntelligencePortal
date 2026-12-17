@@ -1,8 +1,8 @@
 /* One lead in the side panel: why now, the next step, who to find, and every draft. Any screen can open it. */
-import { Inspector, UI, esc, App } from '../assets/core.js?v=20261217f';
-import { Store, SRC, FACTORS, monthShort, monthName, pctText, priceText, dateRange, dayName } from '../assets/store.js?v=20261217f';
-import { drafts, asText, lookups, STEPS } from '../assets/drafts.js?v=20261217f';
-import { Pipeline, COLS } from '../assets/pipeline.js?v=20261217f';
+import { Inspector, UI, esc, App } from '../assets/core.js?v=20261217g';
+import { Store, SRC, FACTORS, monthShort, monthName, pctText, priceText, dateRange, dayName } from '../assets/store.js?v=20261217g';
+import { drafts, asText, lookups, STEPS } from '../assets/drafts.js?v=20261217g';
+import { Pipeline, COLS } from '../assets/pipeline.js?v=20261217g';
 
 export const stage = s => `<span class="st" data-s="${s}">${s}</span>`;
 export const STAGE_COLOR = { Hot: '#c8451b', Warm: '#c98a12', Cold: '#559099', New: '#005836' };
@@ -12,14 +12,14 @@ export const copy = async (t, what) => { try { await navigator.clipboard.writeTe
 export const activity = l => l.mask ? `<div class="act" role="img" aria-label="Imported in ${l.n} of ${l.mask.length} months">${[...l.mask].map((c, i) => `<i class="${c === '1' ? 'on' : ''}" title="${esc(monthName(Store.months[i]))}${c === '1' ? ': imported' : ''}"></i>`).join('')}</div><div class="act-x"><span>${monthShort(Store.months[0])}</span><span>${monthShort(Store.months.at(-1))}</span></div>` : '';
 
 export function openLead(l) {
-  const d = drafts(l), t = asText(l, d), p = Store.price(l), inP = Pipeline.has(l.id), g = (l.sig || []).slice(0, 6), only = l.src === 'sig', s = SRC[l.src] || {};
+  const d = drafts(l), t = asText(l, d), p = Store.price(l), w = Store.swing(l), inP = Pipeline.has(l.id), g = (l.sig || []).slice(0, 6), only = l.src === 'sig', s = SRC[l.src] || {};
   const rules = l.rules.map(([id, how]) => [Store.ruleById[id], how]).filter(x => x[0]);
   const step = (id, text) => `<div class="t"><strong>${STEPS.find(x => x.id === id).name}</strong><button type="button" class="sys-btn sys-btn--ghost sys-btn--sm" data-copy="${id}">Copy</button></div><pre class="dr">${esc(text)}</pre>`;
   Inspector.open({
     title: esc(l.name), sub: esc(`${place(l)} · ${l.kind}`), color: STAGE_COLOR[l.stage], fold: true,
     sections: [
       g.length && { label: only ? 'What happened' : 'New signal', html: g.map(x => `<p class="pl-p" style="margin-bottom:10px"><strong>${esc(dayName(x.date))}.</strong> ${esc(x.what)} <a class="sys-link" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a></p>`).join('') + (g.some(x => ['recall', 'inspection'].includes(x.kind)) ? '<p class="pl-p">Background only: keep it out of your messages.</p>' : '') },
-      !only && { label: 'Why now', html: `<p class="pl-p" style="margin-bottom:14px">${esc(Store.reason(l))}${l.epa ? ' Background only: keep it out of your messages.' : ''}</p>${activity(l)}${UI.kv({ Status: stage(l.stage), Score: String(l.score), Buys: esc(l.forms.join(', ')), ...(l.addr ? { Address: esc(l.addr) } : {}), [p ? 'Price, 3 months' : 'Commodity']: p ? move(p.chg3) : esc(l.com) })}` },
+      !only && { label: 'Why now', html: `<p class="pl-p" style="margin-bottom:14px">${esc(Store.reason(l))}${l.epa ? ' Background only: keep it out of your messages.' : ''}</p>${activity(l)}${UI.kv({ Status: stage(l.stage), Score: String(l.score), Buys: esc(l.forms.join(', ')), ...(l.addr ? { Address: esc(l.addr) } : {}), [p ? 'Price, 3 months' : 'Commodity']: p ? move(p.chg3) + (w ? `, about $${w.usd.toLocaleString('en-US')} on ${w.on}` : '') : esc(l.com) })}` },
       { label: 'Next step', html: step('email', t.email) },
       { label: 'LinkedIn request, day 3', html: step('connect', t.connect) }, { label: 'Call, day 5', html: step('call', t.call) }, { label: 'LinkedIn message, day 8', html: step('message', t.message) },
       { label: 'Find the right person', html: `<div class="lk">${lookups(l).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}<span>${esc(x.sub)}</span></a>`).join('')}</div>` },

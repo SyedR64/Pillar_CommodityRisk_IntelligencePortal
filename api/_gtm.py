@@ -219,6 +219,20 @@ def events_for(x, n=3):
     return sorted(ev, key=lambda e: (e['region'] != home, e['start']))[:n]
 
 
+EXAMPLE = {'Coffee, arabica': (19, 'a 19-ton container'), 'Coffee, robusta': (19, 'a 19-ton container'), 'Gold': (100, '100 ounces'), 'Platinum': (100, '100 ounces'), 'Silver': (5000, '5,000 ounces')}
+
+
+def swing(x):
+    """Three months of price move on an example order, as Store.swing() has it. -> (dollars, order, fell) or None."""
+    p = PRICES.get(x['price'])
+    if not p or abs(p['chg3']) < .02:
+        return None
+    n, on = EXAMPLE.get(x['price'], (25, '25 tons'))
+    raw = abs(p['series'][-1][1] - p['series'][-4][1]) * (1000 if p['unit'] == 'kg' else 1) * n
+    step = 10 ** (math.floor(math.log10(raw)) - 1)
+    return round(math.floor(raw / step + .5) * step), on, p['chg3'] < 0
+
+
 def lead_text(x, weights=None):
     L = [f"{x['name']} ({x['stage']}, score {score(x, weights)} of 100)", f"Where: {', '.join(v for v in (x['city'], x['region'], x['country']) if v)}",
          f"Type of firm: {x['kind']}" + ('. Large group, likely to have its own trading desk' if x['big'] else ''),
@@ -237,6 +251,9 @@ def lead_text(x, weights=None):
     p = PRICES.get(x['price'])
     if p:
         L.append(f"Price: {price_line(x['price'], p)}")
+        w = swing(x)
+        if w:
+            L.append(f"Put this in a message: {price_label(x['price'])} has {'fallen' if w[2] else 'risen'} about ${w[0]:,} on {w[1]} at the benchmark price in three months. The amount is an example. How much this firm buys is not public.")
     ev = events_for(x)
     if ev:
         L.append('Events to meet them: ' + '; '.join(event_line(e) for e in ev))

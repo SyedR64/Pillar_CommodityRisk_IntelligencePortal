@@ -1,10 +1,10 @@
 /* Home: what changed, who to call, and one place to ask. */
-import { Store, dayName, dateRange, pctText, priceLabel } from '../assets/store.js?v=20261217f';
-import { Session } from '../assets/session.js?v=20261217f';
-import { Pipeline } from '../assets/pipeline.js?v=20261217f';
-import { Ask } from '../assets/ask.js?v=20261217f';
-import { ago } from './signals.js?v=20261217f';
-import { openLead, leadColumns, stage, place } from './lead.js?v=20261217f';
+import { Store, dayName, dateRange, pctText, priceLabel } from '../assets/store.js?v=20261217g';
+import { Session } from '../assets/session.js?v=20261217g';
+import { Pipeline } from '../assets/pipeline.js?v=20261217g';
+import { Ask } from '../assets/ask.js?v=20261217g';
+import { ago } from './signals.js?v=20261217g';
+import { openLead, leadColumns, stage, place } from './lead.js?v=20261217g';
 
 /** How many leads a rule lands on; where it only bites on sales into that market, say so. */
 const touched = r => { const L = Store.find({ rule: r.id }), n = L.filter(l => l.rules.some(x => x[0] === r.id && x[1] === 'direct')).length; return n ? `${n} leads` : `${L.length} leads, if they sell into the ${r.where.replace('European Union', 'EU')}`; };
