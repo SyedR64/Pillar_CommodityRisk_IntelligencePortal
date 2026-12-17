@@ -172,13 +172,13 @@ def _bare(s):
     return re.sub(r'[^a-z0-9]+', ' ', s).strip()
 
 
-def find(stage='', commodity='', country='', reason_to_call='', rule='', kind='', text='', weights=None):
+def find(stage='', commodity='', country='', reason_to_call='', rule='', kind='', text='', weights=None, source=''):
     t = text.strip().lower()
 
     def keep(x):
         return ((not stage or x['stage'] == stage) and (not commodity or x['com'] == commodity or commodity in x['also'])
                 and (not country or x['country'] == country) and (not reason_to_call or reason_to_call in x['why'])
-                and (not rule or any(a == rule and b == 'direct' for a, b in x['rules'])) and (not kind or x['kind'] == kind)
+                and (not rule or any(a == rule and b == 'direct' for a, b in x['rules'])) and (not kind or x['kind'] == kind) and (not source or x['src'] == source)
                 and (not t or t in f"{x['name']} {x['city']} {x['region']} {x['com']} {' '.join(x['forms'])}".lower()))
     rows = [(x, score(x, weights)) for x in LEADS if keep(x)]
     rows.sort(key=lambda r: (STAGES.index(r[0]['stage']), -(r[0]['com'] == commodity) if commodity else 0, -r[1], r[0]['name'].lower()))
@@ -262,6 +262,10 @@ def digest():
     for k in sorted({x['com'] for x in LEADS}):
         q = counts([x for x, _ in find(commodity=k)])   # the same rule as the site's filter
         out.append(f"- {k}: {q['Hot']}, {q['Warm']}, {q['Cold']}")
+    out.append('By source (hot, warm, cold):')
+    for k, name in SOURCE.items():
+        q = counts([x for x in LEADS if x['src'] == k])
+        out.append(f"- [{k}] {name}: {q['Hot']}, {q['Warm']}, {q['Cold']}")
     out.append('Why the hot ones are hot: ' + ', '.join(f"{w} {sum(1 for x in LEADS if x['stage'] == 'Hot' and w in x['why'])}" for w in WHYS))
     out.append('\nPRICES (World Bank, monthly averages):')
     out += [f'- {price_line(k, p)}' for k, p in PRICES.items()]
@@ -288,9 +292,10 @@ def tools():
         {'name': 'find_leads', 'description': 'Search the lead list. Returns how many firms match, the split by hot, warm and cold, and the best ones first with the reason to call each. '
                                               'Use it for any question about which firms, how many, or who to call. Leave a filter out when the person did not ask for it.',
          'input_schema': {'type': 'object', 'additionalProperties': False, 'properties': {
-             'stage': pick(STAGES, 'Hot: buying now with a dated reason to call. Warm: buying now. Cold: bought before, or registered in the trade.'),
+             'stage': pick(STAGES, 'Hot: buying now with a dated reason to call. Warm: buying now. Cold: bought before, or on a public record as being in the trade.'),
              'commodity': pick(COMMODITIES, 'What the firm buys'), 'country': pick(COUNTRIES, 'Where the firm is'),
              'reason': pick(WHYS, 'The dated reason that makes a firm hot'), 'rule': pick([r['id'] for r in RULES], 'Only firms this rule lands on directly'),
+             'source': pick(list(SOURCE), 'The public record the firm came from: ' + '; '.join(f'{k} is {v}' for k, v in SOURCE.items())),
              'kind': pick(KINDS, 'Type of firm'), 'text': {'type': 'string', 'description': 'Words to find in the name, town or goods, such as "scrap" or "Birmingham"'},
              'limit': {'type': 'integer', 'description': 'How many firms to return, 1 to 25. Default 10.'}}}},
         {'name': 'open_lead', 'description': 'Read one firm\'s full record: what it buys, why now, the rules and price that touch it, events to meet it at. '
@@ -318,7 +323,7 @@ def run_tool(name, args, weights=None):
             return 'No exact match. Did they mean one of these?\n' + '\n'.join(f"- {y['name']} ({y['country']})" for y in near), False, near
         return 'That firm is not on the list.', False, []
     if name == 'find_leads':
-        allowed = {'stage': STAGES, 'commodity': COMMODITIES, 'country': COUNTRIES, 'reason': WHYS, 'rule': list(RULE), 'kind': KINDS}
+        allowed = {'stage': STAGES, 'commodity': COMMODITIES, 'country': COUNTRIES, 'reason': WHYS, 'rule': list(RULE), 'kind': KINDS, 'source': list(SOURCE)}
         for k, vals in allowed.items():
             if args.get(k) not in (None, '') and args[k] not in vals:
                 return f"{k} must be one of: {', '.join(vals)}", True, []
@@ -327,7 +332,7 @@ def run_tool(name, args, weights=None):
             return 'text must be words.', True, []
         limit = max(1, min(25, limit)) if isinstance(limit, int) and not isinstance(limit, bool) else 10
         rows = find(args.get('stage') or '', args.get('commodity') or '', args.get('country') or '', args.get('reason') or '', args.get('rule') or '',
-                    args.get('kind') or '', text[:80], weights)
+                    args.get('kind') or '', text[:80], weights, args.get('source') or '')
         if not rows:
             return 'No firm matches. Try fewer filters.', False, []
         c, top = counts([x for x, _ in rows]), rows[:limit]

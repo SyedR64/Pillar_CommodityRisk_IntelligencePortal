@@ -1,6 +1,6 @@
 /* The outreach board: kept in this browser only. A CRM stays the record; this hands it clean rows and reads its export back. */
-import { Store } from './store.js?v=20261217c';
-import { STEPS, drafts, asText } from './drafts.js?v=20261217c';
+import { Store } from './store.js?v=20261217d';
+import { STEPS, drafts, asText } from './drafts.js?v=20261217d';
 const KEY = 'pillar-pipeline', CRM = 'pillar-crm';
 export const COLS = [...STEPS.map(s => ({ id: s.id, name: s.name })), { id: 'talking', name: 'Talking' }, { id: 'closed', name: 'Not now' }];
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };

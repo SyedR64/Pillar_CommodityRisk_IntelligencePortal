@@ -1,7 +1,7 @@
 /* Pillar GTM OS data store: loads the datasets once and answers the questions every screen asks.
    Stage (Hot, Warm, Cold) is a fact from the import record, set in build/build_leads.py. The score only orders leads
    inside a stage, and its weights belong to the visitor (the Signal lab writes them, every screen reads them). */
-import { Data } from './core.js?v=20261217c';
+import { Data } from './core.js?v=20261217d';
 
 export const COMMODITIES = ['Aluminum', 'Copper', 'Nickel', 'Zinc', 'Lead', 'Tin', 'Steel', 'Precious metals', 'Battery metals', 'Mixed metals', 'Coffee'];
 export const STAGES = ['Hot', 'Warm', 'Cold'];

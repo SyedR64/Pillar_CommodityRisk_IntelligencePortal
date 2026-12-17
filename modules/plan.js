@@ -1,5 +1,5 @@
 /* The growth plan: the film, and the plan it describes with live counts. */
-import { Store } from '../assets/store.js?v=20261217c';
+import { Store } from '../assets/store.js?v=20261217d';
 async function film({ el, ui, $ }) {
   await Store.ready();
   const c = Store.counts(), hot = w => Store.find({ stage: 'Hot', why: w }).length, sg = Store.find({ country: 'Singapore' }).length;
