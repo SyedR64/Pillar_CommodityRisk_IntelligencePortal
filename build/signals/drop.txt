@@ -1,0 +1,1 @@
+# Rows to leave out of the feed for good. One per line: the link, or Company name | link. Say why after a # sign.

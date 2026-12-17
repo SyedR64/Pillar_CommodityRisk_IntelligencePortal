@@ -10,6 +10,7 @@ LEGAL = r'\b(LTD|LIMITED|PLC|LLP|LLC|INC|INCORPORATED|CORP|CORPORATION|CO|COMPAN
 norm = lambda s: re.sub(r'[^A-Z0-9]+', '', re.sub(LEGAL, ' ', str(s or '').upper().replace('&', ' AND ').replace('.', '')))
 L = json.load(open(ROOT / 'data/leads.json')); ci = {c: i for i, c in enumerate(L['cols'])}; known = collections.defaultdict(list)
 for r in L['rows']: known[norm(r[ci['name']])].append((r[ci['id']], r[ci['country']]))
+DROP = {l.split('#')[0].strip() for l in open(ROOT / 'build/signals/drop.txt', encoding='utf-8')} - {''}   # links, or 'Company name | link', found wrong by a reader
 def clean(s, n=240): return re.sub(r'\s+', ' ', str(s or '')).strip()[:n]
 def day(s):
     try: return dt.date.fromisoformat(str(s)[:10])
@@ -20,7 +21,7 @@ for f in FILES:
     if not p.exists(): print('missing', f); continue
     for x in json.load(open(p, encoding='utf-8')):
         name, d, com, url, kind = clean(x.get('company'), 120), day(x.get('date')), x.get('commodity'), str(x.get('url') or ''), x.get('kind')
-        why = ('no company' if len(norm(name)) < 3 else 'bad date' if not d or d > TODAY else 'too old' if (TODAY - d).days > KEEP else 'other commodity' if com not in COM else 'bad kind' if kind not in KIND
+        why = ('blocked' if url in DROP or f'{name} | {url}' in DROP else 'no company' if len(norm(name)) < 3 else 'bad date' if not d or d > TODAY else 'too old' if (TODAY - d).days > KEEP else 'other commodity' if com not in COM else 'bad kind' if kind not in KIND
                else 'no link' if not re.match(r'https?://[^\s"<>]+$', url) else 'contact details' if re.search(r'\S+@\S+\.\w+|\(\d{3}\) ?\d{3}-\d{4}', clean(x.get('what'))) else 'no text' if not clean(x.get('what')) else None)
         if why: drop[f'{f}: {why}'] += 1; continue
         usd = x.get('usd'); usd = float(usd) if isinstance(usd, (int, float)) and usd > 0 else None; pub = day(x.get('published'))
