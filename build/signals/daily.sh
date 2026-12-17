@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.." || exit 1
 stop() { echo "STOP: $1"; exit 1; }
 [ "$(git branch --show-current)" = os-rebuild ] || stop "not on os-rebuild"
 FILES="data/signals.json build/signals/drop.txt build/signals/news_picks.py build/signals/news_picks.json"
+others() { other=$(git status --porcelain | cut -c4- | grep -vxF "$(echo $FILES | tr ' ' '\n')"); [ -z "$other" ] || stop "unexpected changed files: $other"; }
 check() {
 python3 -I - <<'E' || stop "the feed failed its checks; nothing was published"
 import collections, datetime as dt, json, re, subprocess, sys
@@ -26,11 +27,11 @@ E
 }
 case "$1" in
 pull)
-  [ -z "$(git status --porcelain)" ] || stop "uncommitted changes in the folder; someone may be working here"
+  others   # leftovers from a half-finished morning are fine; anything else means someone is working here
   git pull -q --ff-only origin os-rebuild || stop "could not update from GitHub"
   python3 -I build/signals/news_picks.py >/dev/null && sh build/signals/refresh.sh | grep -E "KEPT OLD|events at|failed" ; check ;;
 publish)
-  other=$(git status --porcelain | cut -c4- | grep -vxF "$(echo $FILES | tr ' ' '\n')"); [ -z "$other" ] || stop "unexpected changed files: $other"
+  others
   python3 -I build/signals/news_picks.py >/dev/null && python3 -I build/signals/tidy.py build/signals/raw >/dev/null && python3 -I build/merge_signals.py build/signals/raw >/dev/null || stop "the merge failed"
   check
   git diff --quiet -- $FILES && { echo "NOTHING NEW"; exit 0; }
