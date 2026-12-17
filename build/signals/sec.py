@@ -35,5 +35,5 @@ rows = []
 for r in found.values():
     best = sorted(r['evidence'], key=lambda p: (p.startswith(('cost of', 'price of')), p.endswith('prices') and len(p.split()) == 2, len(p)))[0]
     if best.startswith(('cost of', 'price of')): continue   # too loose on its own: often one item in a long list of risks
-    r['what'] = f"Its {FORMS[r['form']]} to investors talks about “{best}”"; rows.append(r)
+    r['what'] = f"Its {FORMS[r['form']]} to investors talks about “{best}”" + (', the US add-on to the aluminum price' if best == 'midwest premium' else ''); rows.append(r)
 rows.sort(key=lambda r: r['date'], reverse=True); json.dump(rows, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(len(rows), 'filings at', len({r['company'] for r in rows}), 'firms, newest', rows[0]['date'] if rows else '-', '| searches that failed', misses)

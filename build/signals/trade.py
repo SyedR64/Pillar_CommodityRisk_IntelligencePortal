@@ -1,9 +1,16 @@
 """Firms asking for, or granted, relief on imported metal: foreign-trade-zone production notices in the Federal Register (no key, every business day).
 python3 -I trade.py OUT.json [days]. The notice names the firm, the town, what it makes and what it brings in."""
 import datetime as dt, json, re, sys, time, urllib.parse, urllib.request
+from pathlib import Path
 OUT, DAYS = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 90
+CACHE = Path(OUT).resolve().parent / 'notices'; CACHE.mkdir(exist_ok=True)
 TODAY = dt.date.today(); UA = {'User-Agent': 'commodity-signals/1.0'}
-def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40).read().decode('utf-8', 'replace')
+def get(u):
+    for wait in (5, 20, 60, 0):   # a notice that will not load must stop the run, not vanish from the list
+        try: return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40).read().decode('utf-8', 'replace')
+        except Exception:
+            if not wait: raise
+            time.sleep(wait)
 NAMED = [('Aluminum', r'alumin'), ('Copper', r'\bcopper\b|\bbrass\b'), ('Steel', r'\bsteel\b|galvaniz'), ('Battery metals', r'lithium|cobalt|cathode active'), ('Nickel', r'\bnickel\b'), ('Coffee', r'\bcoffee\b'), ('Mixed metals', r'titanium|\bmetal\b|tungsten|magnet')]
 docs, page = [], 1
 while page < 6:
@@ -20,8 +27,9 @@ for x in docs:
     made = next((s for s in p if re.match(r'\(?(?!Notification|Authorization|Foreign)', s) and s != firm and s.startswith('(')), '').strip('() ')
     if not firm: continue
     made = made or ((re.search(r'\(([^)]+)\)', firm) or ['', ''])[1]); firm = re.sub(r'\s*\([^)]*\)', '', firm).strip(' ,;')
-    try: body = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', get(x['raw_text_url']))); time.sleep(.12)
-    except Exception: body = ''
+    keep = CACHE / re.sub(r'\W+', '_', x['raw_text_url'].split('/full_text/')[-1])   # a published notice never changes, so fetch each one once
+    if not keep.exists(): keep.write_text(get(x['raw_text_url']), encoding='utf-8'); time.sleep(1.5)
+    body = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', keep.read_text(encoding='utf-8')))
     mats = re.search(r'(?:foreign-status materials?(?: and |/)components? include|materials?/components? include|components? and materials?.{0,40}?include)s?:? ?(.{10,1200}?)(?:\(duty rate|\. The request)', body, re.I)
     inputs = mats[1] if mats else ''; hit = [c for c, pat in NAMED if re.search(pat, f'{inputs} {made} {firm}', re.I)]
     if not hit: print('no metal seen:', x['publication_date'], firm, '|', made); continue
