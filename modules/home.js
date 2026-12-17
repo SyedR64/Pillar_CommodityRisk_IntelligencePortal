@@ -1,11 +1,15 @@
 /* Home: what changed, who to call, and one place to ask. */
-import { Store, dayName, dateRange, pctText, priceLabel } from '../assets/store.js?v=20261217e';
-import { Session } from '../assets/session.js?v=20261217e';
-import { Ask } from '../assets/ask.js?v=20261217e';
-import { openLead, leadColumns, stage, place } from './lead.js?v=20261217e';
+import { Store, dayName, dateRange, pctText, priceLabel } from '../assets/store.js?v=20261217f';
+import { Session } from '../assets/session.js?v=20261217f';
+import { Pipeline } from '../assets/pipeline.js?v=20261217f';
+import { Ask } from '../assets/ask.js?v=20261217f';
+import { ago } from './signals.js?v=20261217f';
+import { openLead, leadColumns, stage, place } from './lead.js?v=20261217f';
 
 /** How many leads a rule lands on; where it only bites on sales into that market, say so. */
 const touched = r => { const L = Store.find({ rule: r.id }), n = L.filter(l => l.rules.some(x => x[0] === r.id && x[1] === 'direct')).length; return n ? `${n} leads` : `${L.length} leads, if they sell into the ${r.where.replace('European Union', 'EU')}`; };
+/** The newest five, one per firm. */
+const latest = () => Store.signals.filter((s, i, a) => a.findIndex(x => x.co === s.co) === i).slice(0, 5);
 async function render({ el, ui, esc, $, $$, app }) {
   await Store.ready();
   const role = Session.role(), c = Store.counts(), leads = Store.find(role.find), countries = new Set(Store.leads.map(l => l.country).filter(Boolean)).size;
@@ -27,10 +31,13 @@ async function render({ el, ui, esc, $, $$, app }) {
       <div class="sys-attn"><h2 class="sys-attn-title">Reasons to call</h2><ol class="sys-attn-list">${flag.map(f => `<li class="sys-attn-row"><span class="sys-attn-when" data-st="${f.st}">${esc(f.when)}</span><div class="sys-attn-main"><a class="sys-attn-open" href="${f.href}">${esc(f.t)}</a><p class="sys-attn-sub">${esc(f.s)}</p></div></li>`).join('')}</ol></div>
     </div>
   </section>
+  <section><div class="sys-sec-head" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:6px"><h2 class="pl-h">What just happened</h2><a class="sys-link" href="#/leads/new">All ${Store.signals.length.toLocaleString('en-US')} new signals</a></div>${latest().map(s => `<div class="sg"><span class="w">${ago(s.date)}</span><button type="button" class="n" data-sg="${esc(s.co)}"><b>${esc(s.name)}</b><span>${esc(s.what)}</span></button>${Pipeline.has(s.co) ? '<a class="sys-btn sys-btn--ghost sys-btn--sm" href="#/outreach/board">On the board</a>' : `<button type="button" class="sys-btn sys-btn--secondary sys-btn--sm" data-add="${esc(s.co)}">Add to pipeline</button>`}</div>`).join('')}</section>
   <section><div class="sys-sec-head" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px"><h2 class="pl-h">${esc(role.head)}</h2><a class="sys-link" href="#/leads/list?${new URLSearchParams(role.find)}">All ${leads.length.toLocaleString('en-US')}</a></div><div id="hm-t"></div></section>
   </div>`;
   ui.table($('#hm-t', el), { columns: leadColumns, rows: leads.slice(0, 8), pageSize: 8, onRow: openLead });
   $('#hm-ask', el).onsubmit = e => { e.preventDefault(); const v = $('#hm-ask input', el).value.trim(); Ask.open(v || role.question); };
+  $$('[data-sg]', el).forEach(b => { b.onclick = () => openLead(Store.byId.get(b.dataset.sg)); });
+  $$('[data-add]', el).forEach(b => { b.onclick = () => { Pipeline.add(b.dataset.add); ui.toast(`${Store.byId.get(b.dataset.add).name} added. Email first.`); b.textContent = 'On the board'; b.onclick = () => { location.hash = '#/outreach/board'; }; }; });
   $$('[data-q]', el).forEach(b => { b.onclick = () => Ask.open(b.dataset.q); });
   ui.addMethod('<h4 class="sys-card-label">Hot, warm and cold</h4><p class="pl-p">Warm firms imported in the last three months of the record. Hot firms did too, and have a dated reason: a first import, a rule about to start, or a price move of 15% or more. Cold firms imported before, or are on a public record as being in the trade.</p>');
 }

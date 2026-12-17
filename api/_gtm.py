@@ -28,6 +28,10 @@ LEADS = [dict(zip(_L['cols'], row)) for row in _L['rows']]
 BY_ID = {x['id']: x for x in LEADS}
 PRICES, RULES, EVENTS = _P['prices'], _R['items'], _E['items']
 RULE = {r['id']: r for r in RULES}
+_G = _load('signals')
+SIGNALS = _G['items']   # dated public events that name a firm, newest first
+SIGNAL_KIND = {'contract': 'Contract win', 'filing': 'Company filing', 'trade': 'Trade record', 'news': 'Announcement', 'permit': 'Permit',
+               'recall': 'Recall', 'inspection': 'Inspection', 'licence': 'Licence', 'job': 'Hiring', 'shipment': 'Shipment'}
 COMMODITIES = sorted({x['com'] for x in LEADS} | {c for x in LEADS for c in x['also']})
 COUNTRIES = sorted({x['country'] for x in LEADS})
 KINDS = sorted({x['kind'] for x in LEADS})
@@ -250,6 +254,18 @@ def event_line(e):
     return f"{e['name']}, " + (f"{e['city']}, " if e['city'] not in e['name'] else '') + f"{e['country']}, {when}"
 
 
+def signal_line(s):
+    place = ', '.join(v for v in (s['city'], s['country']) if v)
+    note = ' Background only: never mention it in a message.' if s['kind'] in ('recall', 'inspection') else ''
+    return f"- {s['name']} | {day_name(s['date'])} | {SIGNAL_KIND[s['kind']]} | {s['com']} | {place} | {s['what']} Source: {s['source']}.{note}"
+
+
+def signals_for(days=0, commodity='', country='', kind='', text='', now=None):
+    t = text.strip().lower()
+    return [s for s in SIGNALS if (not days or -days_to(s['date'], now) <= days) and (not commodity or s['com'] == commodity) and (not country or s['country'] == country)
+            and (not kind or s['kind'] == kind) and (not t or t in f"{s['name']} {s['what']} {s['city']}".lower())]
+
+
 def digest():
     """Everything small enough to keep in front of Claude: counts, prices, rules, events, sources and countries. The same text
     for everyone, so it is cached. No dates relative to today in here."""
@@ -267,6 +283,12 @@ def digest():
         q = counts([x for x in LEADS if x['src'] == k])
         out.append(f"- [{k}] {name}: {q['Hot']}, {q['Warm']}, {q['Cold']}")
     out.append('Why the hot ones are hot: ' + ', '.join(f"{w} {sum(1 for x in LEADS if x['stage'] == 'Hot' and w in x['why'])}" for w in WHYS))
+    out.append(f"\nNEW SIGNALS: {len(SIGNALS)} dated public events naming {len({s['co'] for s in SIGNALS})} firms, checked {day_name(_G['checked'])}. They show a likely need for the material, not a purchase. "
+               'Most of these firms are not on the import list. Use recent_signals to read them.')
+    by = {}
+    for s in SIGNALS:
+        by[s['source']] = by.get(s['source'], 0) + 1
+    out += [f'- {k}: {v}' for k, v in sorted(by.items(), key=lambda kv: -kv[1])]
     out.append('\nPRICES (World Bank, monthly averages):')
     out += [f'- {price_line(k, p)}' for k, p in PRICES.items()]
     out.append('\nRULES:')
@@ -284,7 +306,7 @@ def digest():
     return '\n'.join(out)
 
 
-# ── the two tools ────────────────────────────────────────────────────────────
+# ── the tools ────────────────────────────────────────────────────────────
 def tools():
     def pick(values, what):
         return {'type': 'string', 'enum': values, 'description': what}
@@ -301,11 +323,18 @@ def tools():
         {'name': 'open_lead', 'description': 'Read one firm\'s full record: what it buys, why now, the rules and price that touch it, events to meet it at. '
                                              'Use it before writing a message to a firm or answering a question about one firm.',
          'input_schema': {'type': 'object', 'additionalProperties': False, 'required': ['name'], 'properties': {'name': {'type': 'string', 'description': 'The firm\'s name'}}}},
+        {'name': 'recent_signals', 'description': 'Read dated public events that name a firm and involve a metal or coffee, such as contract wins, announcements, trade notices and permits, newest first. '
+                                                  'Use it for questions about what happened lately, yesterday or this week, and who to add to the pipeline now.',
+         'input_schema': {'type': 'object', 'additionalProperties': False, 'properties': {
+             'days': {'type': 'integer', 'description': 'Only events from the last this many days, such as 2, 7 or 30. Leave out for all of them.'},
+             'commodity': pick(sorted({s['com'] for s in SIGNALS}), 'The material involved'), 'country': pick(sorted({s['country'] for s in SIGNALS if s['country']}), 'Where the firm is'),
+             'kind': pick(sorted({s['kind'] for s in SIGNALS}), 'Type of event'), 'text': {'type': 'string', 'description': 'Words to find in the firm name or the event'},
+             'limit': {'type': 'integer', 'description': 'How many to return, 1 to 25. Default 10.'}}}},
     ]
 
 
 def status_text(name):
-    return {'find_leads': 'Searching the leads', 'open_lead': 'Reading the record'}.get(name, 'Looking it up')
+    return {'find_leads': 'Searching the leads', 'open_lead': 'Reading the record', 'recent_signals': 'Checking what is new'}.get(name, 'Looking it up')
 
 
 def run_tool(name, args, weights=None):
@@ -317,11 +346,28 @@ def run_tool(name, args, weights=None):
         if not isinstance(n, str) or not n.strip():
             return 'Give the name of a firm.', True, []
         x, near = by_name(n[:200])
+        mine = [s for s in SIGNALS if _bare(s['name']) == _bare(n[:200]) or (x and s['co'] == x['id'])]
+        news = ('\nNew signals:\n' + '\n'.join(signal_line(s) for s in mine[:6])) if mine else ''
         if x:
-            return lead_text(x, weights), False, [x]
+            return lead_text(x, weights) + news, False, [x]
+        if mine:
+            return f"{mine[0]['name']} is not on the import list. What we know comes from these events, and nothing here shows an import or a purchase.{news}", False, [{'id': mine[0]['co'], 'name': mine[0]['name']}]
         if near:
             return 'No exact match. Did they mean one of these?\n' + '\n'.join(f"- {y['name']} ({y['country']})" for y in near), False, near
         return 'That firm is not on the list.', False, []
+    if name == 'recent_signals':
+        for k, vals in {'commodity': {s['com'] for s in SIGNALS}, 'country': {s['country'] for s in SIGNALS}, 'kind': {s['kind'] for s in SIGNALS}}.items():
+            if args.get(k) not in (None, '') and args[k] not in vals:
+                return f"{k} must be one of: {', '.join(sorted(vals))}", True, []
+        whole = lambda v, d, top: max(1, min(top, v)) if isinstance(v, int) and not isinstance(v, bool) else d
+        text = args.get('text') or ''
+        if not isinstance(text, str):
+            return 'text must be words.', True, []
+        rows = signals_for(whole(args.get('days'), 0, 400), args.get('commodity') or '', args.get('country') or '', args.get('kind') or '', text[:80])
+        if not rows:
+            return f"No event matches. The newest on file is from {day_name(SIGNALS[0]['date'])}." if SIGNALS else 'No events on file.', False, []
+        top = rows[:whole(args.get('limit'), 10, 25)]
+        return f"{len(rows)} events match. The newest {len(top)}:\n" + '\n'.join(signal_line(s) for s in top), False, [{'id': s['co'], 'name': s['name']} for s in top]
     if name == 'find_leads':
         allowed = {'stage': STAGES, 'commodity': COMMODITIES, 'country': COUNTRIES, 'reason': WHYS, 'rule': list(RULE), 'kind': KINDS, 'source': list(SOURCE)}
         for k, vals in allowed.items():

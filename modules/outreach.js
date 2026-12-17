@@ -1,8 +1,8 @@
 /* Outreach: the sequence for one lead, the board for all of them, and the hand-off to the CRM. */
-import { Store, dayShort } from '../assets/store.js?v=20261217e';
-import { STEPS, drafts, asText, lookups } from '../assets/drafts.js?v=20261217e';
-import { Pipeline, COLS } from '../assets/pipeline.js?v=20261217e';
-import { openLead, stage, copy, place } from './lead.js?v=20261217e';
+import { Store, dayShort } from '../assets/store.js?v=20261217f';
+import { STEPS, drafts, asText, lookups } from '../assets/drafts.js?v=20261217f';
+import { Pipeline, COLS } from '../assets/pipeline.js?v=20261217f';
+import { openLead, stage, copy, place } from './lead.js?v=20261217f';
 
 async function sequence({ el, ui, esc, $, $$, params, app }) {
   await Store.ready();

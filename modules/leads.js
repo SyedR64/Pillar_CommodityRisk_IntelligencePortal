@@ -1,7 +1,8 @@
 /* Leads: the list, the map, and the signal lab that decides the order. */
-import { Store, COMMODITIES, STAGES, SRC, FACTORS, DEFAULT_WEIGHTS } from '../assets/store.js?v=20261217e';
-import { Pipeline } from '../assets/pipeline.js?v=20261217e';
-import { openLead, leadColumns, STAGE_COLOR } from './lead.js?v=20261217e';
+import { Store, COMMODITIES, STAGES, SRC, FACTORS, DEFAULT_WEIGHTS } from '../assets/store.js?v=20261217f';
+import { Pipeline } from '../assets/pipeline.js?v=20261217f';
+import { newSignals } from './signals.js?v=20261217f';
+import { openLead, leadColumns, STAGE_COLOR } from './lead.js?v=20261217f';
 
 const sources = ui => Object.values(SRC).forEach(s => ui.addSource(`<h4 class="sys-card-label">${s.name}</h4><p class="pl-p"><a class="sys-link" href="${s.url}" target="_blank" rel="noopener">${s.by}</a>. ${s.asof}. ${s.licence}</p>`));
 const scoreNote = ui => ui.addMethod('<h4 class="sys-card-label">Score</h4><p class="pl-p">Six signals, weighted in the Signal lab, put leads in order inside each status. The score is our judgement. The import record, dates and prices are facts.</p><p class="pl-p" style="margin-top:10px">Company type comes from the company name, so check it before you call.</p>');
@@ -47,4 +48,4 @@ async function signals({ el, ui, esc, $, $$ }) {
   $$('[data-w]', el).forEach(i => { i.oninput = () => Store.setWeights({ [i.dataset.w]: +i.value }); });
   $('#lab-r', el).onclick = () => Store.resetWeights(); paint(); return Store.onChange(paint);
 }
-export default { id: 'leads', name: 'Leads', color: '#c8451b', group: 'Work', views: [{ id: 'list', name: 'List', render: list }, { id: 'map', name: 'Map', flush: true, render: map }, { id: 'signals', name: 'Signal lab', render: signals }] };
+export default { id: 'leads', name: 'Leads', color: '#c8451b', group: 'Work', views: [{ id: 'new', name: 'New signals', render: newSignals }, { id: 'list', name: 'List', render: list }, { id: 'map', name: 'Map', flush: true, render: map }, { id: 'signals', name: 'Signal lab', render: signals }] };

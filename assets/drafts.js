@@ -1,6 +1,6 @@
 /* What to say to one lead, and when. Every sentence is built from that lead's own record, so nothing is sent that the data
    does not support. The order is the one the plan calls for: signal, email, LinkedIn request, call, LinkedIn message. */
-import { Store, boughtAs, dayName, monthName, priceLabel, dateRange } from './store.js?v=20261217e';
+import { Store, boughtAs, dayName, monthName, priceLabel, dateRange } from './store.js?v=20261217f';
 
 export const STEPS = [
   { id: 'email', name: 'Email', day: 1 }, { id: 'connect', name: 'LinkedIn request', day: 3 },
@@ -14,15 +14,21 @@ export const WHO = {
   'Battery maker': ['Head of procurement', 'Finance director'], 'Wire, tube or extrusion maker': ['Purchasing director', 'Finance director'],
   'Manufacturer or other': ['Finance director', 'Head of procurement'],
 };
-const british = l => ['uk', 'sg'].includes(l.src);
+const british = l => ['uk', 'sg'].includes(l.src) || (l.src === 'sig' && ['United Kingdom', 'Ireland', 'Singapore'].includes(l.country));
 const local = (l, s) => british(l) ? s.replace(/aluminum/g, 'aluminium').replace(/Aluminum/g, 'Aluminium') : s;
-const TRADE_ONLY = new Set(['sg', 'sba', 'epa']);   // the record shows the trade, not a purchase
+const TRADE_ONLY = new Set(['sg', 'sba', 'epa', 'sig']);   // the record shows the trade, not a purchase
 export const thing = l => local(l, TRADE_ONLY.has(l.src) ? ({ 'Mixed metals': 'metals', Coffee: 'coffee' }[l.com] || l.com.toLowerCase()) : boughtAs(l).replace(/^unwrought /, ''));
 const short = l => l.name.replace(/,?\s+(Pte Ltd|Ltd|Limited|PLC|LLC|LLP|Inc|Corp|Co)\.?$/i, '').replace(/\s+(Pte|Co)\.?$/i, '').trim();
 
 /** What we saw: one sentence of fact. */
 function saw(l) {
   const co = short(l), t = thing(l);
+  if (l.src === 'sig') { const s = l.sig[0], on = dayName(s.date, false);
+    if (s.kind === 'contract') return `I saw that ${co} won a contract on ${on} that involves ${t}. Congratulations.`;
+    if (s.kind === 'filing') return `I read what ${co} said about ${t} costs in its ${on} filing.`;
+    if (s.kind === 'trade') return `I saw ${co} named in a ${s.source} notice on ${on} that involves ${t}.`;
+    if (s.kind === 'news') return `I read the ${on} news about ${co}.`;
+    return `I see ${co} works with ${t}${l.city ? ` in ${l.city}` : ''}.`; }
   if (l.src === 'uk' && l.why.includes('First import')) return `${co} shows up on the UK importer register for ${t} for the first time in ${monthName(l.first)}.`;
   if (l.src === 'uk' && l.stage !== 'Cold') return `The UK importer register shows ${co} bringing in ${t} in ${l.n} of the last ${l.mask.length} months.`;
   if (l.src === 'uk') return `${co} was importing ${t} until ${monthName(l.last)}, and the UK register has nothing since.`;

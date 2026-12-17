@@ -3,3 +3,4 @@ film/
 __pycache__/
 .claude/
 tests/parity.json
+build/signals/raw/

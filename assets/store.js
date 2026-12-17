@@ -1,10 +1,13 @@
 /* Pillar GTM OS data store: loads the datasets once and answers the questions every screen asks.
    Stage (Hot, Warm, Cold) is a fact from the import record, set in build/build_leads.py. The score only orders leads
    inside a stage, and its weights belong to the visitor (the Signal lab writes them, every screen reads them). */
-import { Data } from './core.js?v=20261217e';
+import { Data } from './core.js?v=20261217f';
 
 export const COMMODITIES = ['Aluminum', 'Copper', 'Nickel', 'Zinc', 'Lead', 'Tin', 'Steel', 'Precious metals', 'Battery metals', 'Mixed metals', 'Coffee'];
 export const STAGES = ['Hot', 'Warm', 'Cold'];
+/** What kind of public event a new signal is. */
+export const KINDS = { contract: 'Contract win', filing: 'Company filing', trade: 'Trade record', news: 'Announcement', permit: 'Permit', recall: 'Recall', inspection: 'Inspection', licence: 'Licence', job: 'Hiring', shipment: 'Shipment' };
+const SIG_PRICE = { Coffee: 'Coffee, arabica', Aluminum: 'Aluminum', Copper: 'Copper', Nickel: 'Nickel', Zinc: 'Zinc', Lead: 'Lead', Tin: 'Tin' };
 export const SRC = {
   uk: { name: 'UK importer register', by: 'HM Revenue and Customs', url: 'https://www.uktradeinfo.com/trade-data/latest-bulk-data-sets/', every: 'Monthly', asof: 'October 2026', licence: 'Contains public sector information licensed under the Open Government Licence v3.0.' },
   ca: { name: 'Canadian Importers Database', by: 'Innovation, Science and Economic Development Canada', url: 'https://ised-isde.canada.ca/site/canadian-importers-database/en', every: 'Yearly', asof: '2024 list', licence: 'Contains information licensed under the Open Government Licence – Canada.' },
@@ -29,7 +32,7 @@ const WKEY = 'pillar-weights';
 const clamp = x => Math.max(0, Math.min(1, x));
 
 /** Sources that show a firm in the trade, but never an import. */
-const NO_IMPORT = new Set(['sg', 'sba', 'epa']);
+const NO_IMPORT = new Set(['sg', 'sba', 'epa', 'sig']);
 
 /** Each factor as 0 to 1 for one lead. This is the judgement in the product: change a line here and every screen re-ranks. */
 export function factorsOf(l, price, rules) {
@@ -44,11 +47,11 @@ export function factorsOf(l, price, rules) {
 /* ── loading ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
 let loading = null;
 export const Store = {
-  leads: [], byId: new Map(), months: [], prices: {}, world: [], rules: [], ruleById: {}, events: [], sources: [], built: '', weights: { ...DEFAULT_WEIGHTS }, _subs: new Set(),
+  leads: [], byId: new Map(), months: [], prices: {}, world: [], rules: [], ruleById: {}, events: [], signals: [], signalsChecked: '', sources: [], built: '', weights: { ...DEFAULT_WEIGHTS }, _subs: new Set(),
   /** Resolves to Store with every dataset in place. Safe to call from any screen, any number of times. */
   ready() {
     return (loading ||= (async () => {
-      const [L, P, R, E, S] = await Promise.all(['leads', 'prices', 'rules', 'events', 'sources'].map(n => Data.load(n)));
+      const [L, P, R, E, S, G] = await Promise.all(['leads', 'prices', 'rules', 'events', 'sources', 'signals'].map(n => Data.load(n)));
       Store.months = L.months; Store.built = L.built; Store.prices = P.prices; Store.sources = S.items; Store.world = S.world;
       Store.rules = R.items.map(r => ({ ...r, days: r.date ? daysTo(r.date) : null })); Store.ruleById = Object.fromEntries(Store.rules.map(r => [r.id, r]));
       Store.events = E.items.map(e => ({ ...e, days: e.start ? daysTo(e.start) : null })).sort((a, b) => (a.start || '9') < (b.start || '9') ? -1 : 1);
@@ -57,6 +60,13 @@ export const Store = {
       Store.leads.forEach(l => { l.f = factorsOf(l, Store.prices[l.price], Store.ruleById); Store.byId.set(l.id, l); });
       Object.values(Store.prices).forEach(p => { p.series = p.series.map(x => x[1]); });
       rescore();
+      // A signal joins the lead it names. A firm we did not know gets a record of its own, found by id but kept out of the import list.
+      Store.signals = G.items; Store.signalsChecked = G.checked;
+      for (const s of G.items) {
+        let l = Store.byId.get(s.co);
+        if (!l) { l = { id: s.co, name: s.name, city: s.city, region: s.region, country: s.country, com: s.com, also: [], forms: [s.com], kind: s.com === 'Coffee' ? 'Coffee roaster or trader' : 'Manufacturer or other', big: false, stage: 'New', why: [], first: '', last: '', n: 0, mask: '', years: [], exp: .4, price: SIG_PRICE[s.com] || null, rules: [], src: 'sig', lat: null, lon: null, addr: '' }; l.f = factorsOf(l, Store.prices[l.price], Store.ruleById); l.score = Math.max(0, 100 + 2 * daysTo(s.date)); Store.byId.set(l.id, l); }
+        (l.sig ||= []).push(s);
+      }
       return Store;
     })());
   },
@@ -74,7 +84,7 @@ export const Store = {
   price(l) { return Store.prices[l.price] || null; },
   /** Upcoming events for a lead: its commodity, its part of the world first. */
   eventsFor(l, n = 2) {
-    const home = { uk: 'Europe', ca: 'Americas', us: 'Americas', fda: 'Americas', sba: 'Americas', epa: 'Americas', sg: 'Asia Pacific' }[l.src], scrap = l.com === 'Mixed metals' || l.forms.some(f => /scrap/i.test(f));
+    const home = { uk: 'Europe', ca: 'Americas', us: 'Americas', fda: 'Americas', sba: 'Americas', epa: 'Americas', sg: 'Asia Pacific' }[l.src] || (/United States|Canada|Mexico|Brazil/.test(l.country) ? 'Americas' : /Singapore|Japan|Australia|Korea/.test(l.country) ? 'Asia Pacific' : 'Europe'), scrap = l.com === 'Mixed metals' || l.forms.some(f => /scrap/i.test(f));
     return Store.events.filter(e => e.days != null && e.days >= 0 && (e.commodities.includes(l.com) || (scrap && e.commodities.includes('Scrap'))))
       .sort((a, b) => (b.region === home) - (a.region === home) || a.days - b.days).slice(0, n);
   },
@@ -82,6 +92,7 @@ export const Store = {
   leadsFor(e) { const reg = { Europe: ['uk'], Americas: ['ca', 'us', 'fda', 'sba', 'epa'], 'Asia Pacific': ['sg'] }[e.region] || ['sg', 'uk']; return Store.find().filter(l => reg.includes(l.src) && (e.commodities.includes(l.com) || (e.commodities.includes('Scrap') && (l.com === 'Mixed metals' || l.forms.some(f => /scrap/i.test(f)))))); },
   /** One sentence: why call this firm now. Every figure in it comes from the datasets. */
   reason(l) {
+    if (l.src === 'sig') return `${l.sig[0].what} ${dayName(l.sig[0].date)}.`;
     const p = Store.price(l), form = boughtAs(l), out = [];
     if (l.why.includes('First import')) out.push(`Brought in ${form} for the first time in ${monthName(l.first)}`);
     else if (l.src === 'uk' && l.stage !== 'Cold') out.push(`Imported ${form} in ${l.n} of the last ${l.mask.length} months, most recently ${monthName(l.last)}`);

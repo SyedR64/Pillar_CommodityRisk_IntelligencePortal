@@ -16,7 +16,7 @@
 /* stage: a dot and a word, the same three colors on every screen and on the map */
 .st{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--sys-ink);white-space:nowrap}
 .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--st)}
-.st[data-s=Hot]{--st:var(--st-hot)}.st[data-s=Warm]{--st:var(--st-warm)}.st[data-s=Cold]{--st:var(--st-cold)}
+.st[data-s=Hot]{--st:var(--st-hot)}.st[data-s=Warm]{--st:var(--st-warm)}.st[data-s=Cold]{--st:var(--st-cold)}.st[data-s=New]{--st:var(--sys-good)}
 :root{--st-hot:#c8451b;--st-warm:#c98a12;--st-cold:#559099}
 .co-name{display:block;font-weight:600;color:var(--sys-ink)}
 .co-sub{display:block;margin-top:2px;font-size:12.5px;color:var(--sys-mute)}
@@ -98,3 +98,10 @@
 @media (max-width:640px){#w-t table{min-width:780px}}
 /* with the side panel open on a small laptop, the header keeps the tabs and the search */
 @media (max-width:1500px){body:has(#inspector.open) :is(.asof-chip,.drawer-btn){display:none}}
+
+/* new signals */
+.sg{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:6px 20px;align-items:start;padding:16px 0;border-top:1px solid var(--sys-line)}
+.sg .w{font-weight:600;color:var(--sys-ink)}.sg .n{border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.sg .n b{display:block;font-size:16px;color:var(--sys-ink)}.sg .n span{display:block;margin-top:3px;color:var(--sys-ink-2);line-height:1.45}.sg .n small{display:block;margin-top:5px;font-size:13px;color:var(--sys-mute)}.sg .n:hover b{text-decoration:underline}
+@media (max-width:640px){.sg{grid-template-columns:minmax(0,1fr)}.sg>.sys-btn{justify-self:start}}
+@container (max-width:560px){.sg{grid-template-columns:minmax(0,1fr)}.sg>.sys-btn{justify-self:start}}

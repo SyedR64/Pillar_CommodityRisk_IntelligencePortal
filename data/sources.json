@@ -98,6 +98,101 @@
    "limit": "No series for lithium, cobalt, palladium or steel scrap."
   },
   {
+   "id": "ted",
+   "name": "European contract awards",
+   "by": "Publications Office of the European Union, TED",
+   "country": "European Union",
+   "gives": "Who won a public contract for cable, steel, aluminum or coffee, and who is buying",
+   "every": "Every working day",
+   "cost": "Free",
+   "used": true,
+   "url": "https://ted.europa.eu/en/",
+   "limit": "Notices often name the cable but not the metal inside it.",
+   "sig": [
+    "EU tenders (TED)"
+   ]
+  },
+  {
+   "id": "usas",
+   "name": "US federal contract awards",
+   "by": "US Treasury, USAspending",
+   "country": "United States",
+   "gives": "Firms that won federal orders for metal, with the amount",
+   "every": "Daily",
+   "cost": "Free",
+   "used": true,
+   "url": "https://www.usaspending.gov/search",
+   "limit": "Civilian awards appear within days. Defense awards are held back for about 90 days.",
+   "sig": [
+    "USAspending"
+   ]
+  },
+  {
+   "id": "sec",
+   "name": "Company filings",
+   "by": "US Securities and Exchange Commission",
+   "country": "United States",
+   "gives": "Listed firms whose reports mention metal or coffee costs, and the words they used",
+   "every": "Within minutes of filing",
+   "cost": "Free",
+   "used": true,
+   "url": "https://efts.sec.gov/LATEST/search-index?q=%22higher%20copper%20prices%22",
+   "limit": "Found by exact phrase. Read the filing before you quote it.",
+   "sig": [
+    "SEC filings"
+   ]
+  },
+  {
+   "id": "ftz",
+   "name": "Foreign-trade zone notices",
+   "by": "Federal Register, Foreign-Trade Zones Board",
+   "country": "United States",
+   "gives": "Firms asking for duty relief on imported metal, with the town and the product",
+   "every": "Every working day",
+   "cost": "Free",
+   "used": true,
+   "url": "https://www.federalregister.gov/agencies/foreign-trade-zones-board",
+   "limit": "A small number of firms, each with a clear reason to call.",
+   "sig": [
+    "Federal Register"
+   ]
+  },
+  {
+   "id": "city",
+   "name": "Business licences and registrations",
+   "by": "City of Chicago and the State of Oregon",
+   "country": "United States",
+   "gives": "Metal makers, scrap dealers and roasters given a licence",
+   "every": "Daily",
+   "cost": "Free",
+   "used": true,
+   "url": "https://data.cityofchicago.org/Community-Economic-Development/Business-Licenses/r5kz-chrr",
+   "limit": "Chicago licences can be renewals. They show the trade, not a purchase.",
+   "sig": [
+    "Chicago business licences",
+    "Oregon business register",
+    "FDA recalls"
+   ]
+  },
+  {
+   "id": "press",
+   "name": "Trade press and company news",
+   "by": "PR Newswire, Light Metal Age, World Coffee Portal, Daily Coffee News",
+   "country": "Worldwide",
+   "gives": "New plants, deals and store openings",
+   "every": "Through the day",
+   "cost": "Free",
+   "used": true,
+   "url": "https://www.prnewswire.com/news-releases/heavy-industry-manufacturing-latest-news/mining-metals-list/",
+   "limit": "Picked and read by hand.",
+   "sig": [
+    "PR Newswire",
+    "Light Metal Age",
+    "World Coffee Portal",
+    "Daily Coffee News"
+   ]
+  },
+  {
    "id": "census",
    "name": "USA Trade Online",
    "by": "US Census Bureau, Department of Commerce",
@@ -120,18 +215,6 @@
    "used": false,
    "url": "https://dataweb.usitc.gov/",
    "limit": "Shows which products a tariff hits. No company names."
-  },
-  {
-   "id": "ftz",
-   "name": "Foreign-trade zone notices",
-   "by": "Department of Commerce, in the Federal Register",
-   "country": "United States",
-   "gives": "Manufacturers asking to bring in named inputs duty-free",
-   "every": "Weekly",
-   "cost": "Free",
-   "used": false,
-   "url": "https://www.federalregister.gov/agencies/foreign-trade-zones-board",
-   "limit": "A small number of firms, each with a clear reason to call. 56 notices since 2025 mention copper."
   },
   {
    "id": "232",

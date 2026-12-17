@@ -1,6 +1,6 @@
 /* The outreach board: kept in this browser only. A CRM stays the record; this hands it clean rows and reads its export back. */
-import { Store } from './store.js?v=20261217e';
-import { STEPS, drafts, asText } from './drafts.js?v=20261217e';
+import { Store } from './store.js?v=20261217f';
+import { STEPS, drafts, asText } from './drafts.js?v=20261217f';
 const KEY = 'pillar-pipeline', CRM = 'pillar-crm';
 export const COLS = [...STEPS.map(s => ({ id: s.id, name: s.name })), { id: 'talking', name: 'Talking' }, { id: 'closed', name: 'Not now' }];
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -20,7 +20,7 @@ export const Pipeline = {
   /** Rows for a CRM import: plain column names that HubSpot, Salesforce and Pipedrive all let you map. */
   rows(leads) {
     return leads.map(l => { const x = get(KEY, {})[l.id], d = asText(l), col = x && COLS.find(c => c.id === x.col);
-      return { 'Company name': l.name, City: l.city, Region: l.region, Country: l.country, Address: l.addr || '', Commodity: l.com, 'Company type': l.kind, 'Lead status': l.stage, Signal: Store.reason(l), Score: l.score, 'Next step': col ? col.name : 'Email', 'Next step date': x ? x.due : '', 'Email draft': d.email, 'Lead source': { uk: 'UK importer register', ca: 'Canadian Importers Database', us: 'US bills of lading', fda: 'US food importer list', sba: 'US small business loans', epa: 'EPA penalty orders', sg: 'Singapore company register' }[l.src], 'Record ID': l.id }; });
+      return { 'Company name': l.name, City: l.city, Region: l.region, Country: l.country, Address: l.addr || '', Commodity: l.com, 'Company type': l.kind, 'Lead status': l.stage, Signal: Store.reason(l), Score: l.score, 'Next step': col ? col.name : 'Email', 'Next step date': x ? x.due : '', 'Email draft': d.email, 'Lead source': { uk: 'UK importer register', ca: 'Canadian Importers Database', us: 'US bills of lading', fda: 'US food importer list', sba: 'US small business loans', epa: 'EPA penalty orders', sg: 'Singapore company register', sig: l.sig?.[0].source }[l.src], 'Record ID': l.id }; });
   },
   /** Read a CRM export and note which leads are in it already. Nothing leaves the browser. Returns { rows, matched }. */
   readCRM(text) {
