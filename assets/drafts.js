@@ -1,6 +1,6 @@
 /* What to say to one lead, and when. Every sentence is built from that lead's own record, so nothing is sent that the data
    does not support. The order is the one the plan calls for: signal, email, LinkedIn request, call, LinkedIn message. */
-import { Store, boughtAs, dayName, monthName, priceLabel, dateRange } from './store.js?v=20261217b';
+import { Store, boughtAs, dayName, monthName, priceLabel, dateRange } from './store.js?v=20261217c';
 
 export const STEPS = [
   { id: 'email', name: 'Email', day: 1 }, { id: 'connect', name: 'LinkedIn request', day: 3 },
@@ -16,8 +16,9 @@ export const WHO = {
 };
 const british = l => ['uk', 'sg'].includes(l.src);
 const local = (l, s) => british(l) ? s.replace(/aluminum/g, 'aluminium').replace(/Aluminum/g, 'Aluminium') : s;
-export const thing = l => local(l, l.src === 'sg' ? ({ 'Mixed metals': 'metals', Coffee: 'coffee' }[l.com] || l.com.toLowerCase()) : boughtAs(l).replace(/^unwrought /, ''));
-const short = l => l.name.replace(/\s+(Pte Ltd|Ltd|Limited|PLC|LLC|LLP|Inc|Corp|Co)\.?$/i, '').replace(/\s+(Pte|Co)\.?$/i, '').trim();
+const TRADE_ONLY = new Set(['sg', 'sba', 'epa']);   // the record shows the trade, not a purchase
+export const thing = l => local(l, TRADE_ONLY.has(l.src) ? ({ 'Mixed metals': 'metals', Coffee: 'coffee' }[l.com] || l.com.toLowerCase()) : boughtAs(l).replace(/^unwrought /, ''));
+const short = l => l.name.replace(/,?\s+(Pte Ltd|Ltd|Limited|PLC|LLC|LLP|Inc|Corp|Co)\.?$/i, '').replace(/\s+(Pte|Co)\.?$/i, '').trim();
 
 /** What we saw: one sentence of fact. */
 function saw(l) {
@@ -27,6 +28,7 @@ function saw(l) {
   if (l.src === 'uk') return `${co} was importing ${t} until ${monthName(l.last)}, and the UK register has nothing since.`;
   if (l.src === 'ca') return `${co} is on Canada's list of major ${t} importers for ${l.years.join(' and ').replace(/ and (?=.* and )/g, ', ')}.`;
   if (l.src === 'fda') return `${co} was on the FDA's list of food importers last quarter, so I take it you buy some of your coffee directly.`;
+  if (l.src === 'sba' || l.src === 'epa') return `I see ${co} works in ${l.kind === 'Recycler' ? (l.com === 'Mixed metals' ? 'scrap metal' : `${t} scrap`) : t}${l.city ? ` in ${l.city}` : ''}.`;
   if (l.src === 'sg') return `${co} is registered in Singapore as a ${l.forms[0].replace('Registered ', '')}.`;
   return `${co} shows up in US sea import records for ${t}.`;
 }
@@ -65,6 +67,7 @@ export function lookups(l) {
   const q = encodeURIComponent(short(l)), out = (WHO[l.kind] || WHO['Manufacturer or other']).map(w => ({ label: w, sub: 'LinkedIn', url: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${short(l)} ${w}`)}` }));
   if (l.src === 'uk' && !l.base) out.push({ label: 'Directors and accounts', sub: 'Companies House', url: `https://find-and-update.company-information.service.gov.uk/search/companies?q=${q}` });
   if (l.src === 'ca') out.push({ label: 'Company record', sub: 'Canada business registries', url: `https://ised-isde.canada.ca/cbr/srch?q=${q}` });
+  if (l.src === 'sba' || l.src === 'epa') out.push({ label: 'Owners and officers', sub: 'State business register', url: `https://www.google.com/search?q=${encodeURIComponent(`${l.region} secretary of state business search ${short(l)}`)}` });
   out.push({ label: 'Website', sub: 'Web search', url: `https://www.google.com/search?q=${encodeURIComponent(`${short(l)} ${l.city || l.region || l.country}`)}` });
   return out;
 }

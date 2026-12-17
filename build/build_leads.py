@@ -222,6 +222,50 @@ def sg():
                     'exp': .9, 'n': 0, 'first': '', 'last': '', 'active': False, 'new': False, 'src': 'sg', 'lat': 1.29, 'lon': 103.85, 'sgkind': 'Recycler' if r['primary_ssic_code'] == '46651' else 'Coffee roaster or trader' if com == 'Coffee' else 'Metal merchant or stockist'})
     return out
 
+# ── United States: small business loans. A loan is not an import: it shows a firm in the trade, its size, and fresh money. ─
+# Kept: companies (never a person in their own name) that borrowed $150,000 or more in the last two years and whose name or
+# industry code plainly says metal or coffee. Cancelled loans, start-ups, property firms and other recycling are left out.
+SBA_FROM = '2024-10-01'
+SBA_NAME = re.compile(r'METAL|SCRAP|STEEL|ALLOY|ALUMIN|COPPER|BRASS|BRONZE|\bIRON|FOUNDRY|DIE CAST|CASTING|REBAR|\bTUBE|\bWIRE|CABLE|RECYCL|COFFEE|ROAST|COAVA|\bCAFE\b')
+SBA_NO = re.compile(r'PLASTIC|PAPER|\bTIRE|PALLET|GLASS|TEXTILE|RUBBER|MATTRESS|EQUIPMENT|\bOIL\b|REALTY|REAL ESTATE|PROPERT|\bTEAS?\b|AUTO|WELDING|JEWEL|\bART\b|ATELIER|CONSTRUCTION|RECYCLED MATERIALS|STORAGE|WAVE BARRIERS|SOLDIER SYSTEMS|COMPOSITE ACCESS|FIRE LANE')
+SBA_SURE = ('3314', '3315')   # foundries and nonferrous mills: the code alone is enough
+SBA_COM = [('Coffee', r'COFFEE|ROAST|\bCAFE\b|COAVA'), ('Aluminum', r'ALUMIN'), ('Copper', r'COPPER|BRASS|BRONZE|RED METALS|\bWIRE|CABLE'), ('Steel', r'STEEL|\bIRON|REBAR|\bTUBE')]
+SBA_TRADE = {'423930': ('Recycler', 'Scrap metal'), '423510': ('Metal merchant or stockist', 'Metal stock'), '311920': ('Coffee roaster or trader', 'Coffee')}
+def street(a):
+    a = re.sub(r'\d+(St|Nd|Rd|Th)\b', lambda m: m.group(0).lower(), ' '.join(a.split()).title())
+    return re.sub(r'\b(Nw|Ne|Sw|Se|Us|Kk)\b', lambda m: m.group(0).upper(), a).replace(' And ', ' and ')
+LIKELY_HOME = re.compile(r'\b(apt|apartment)\b|senora ct', re.I)   # loan addresses that look like a home
+def sba():
+    by = {}
+    for r in json.load(open(WORK + '/sba.json')):
+        u, code = r['BorrName'].upper(), r['NaicsCode']
+        if r['ApprovalDate'] < SBA_FROM or r['LoanStatus'] in ('CANCLD', 'CHGOFF') or r['BusinessType'] == 'INDIVIDUAL' or r['BusinessAge'].startswith('Startup'): continue
+        if code == '335921' or SBA_NO.search(u) or not (SBA_NAME.search(u) or code.startswith(SBA_SURE)) or (code == '311920') != bool(re.search(SBA_COM[0][1], u)): continue
+        by.setdefault(re.sub(r'[^A-Z0-9]', '', u), []).append(r)
+    out = []
+    for key, L in by.items():
+        if sum(float(x['GrossApproval']) for x in L) < 150000: continue
+        r = max(L, key=lambda x: (x['ApprovalDate'], float(x['GrossApproval']))); u, code = r['BorrName'].upper(), r['NaicsCode']
+        com = next((c for c, x in SBA_COM if re.search(x, u)), 'Aluminum' if code.startswith('3313') or code == '331524' else 'Steel' if code in ('331110', '331210', '331221', '331511', '332111') else 'Mixed metals')
+        kind, form = SBA_TRADE.get(code) or (('Foundry or forge' if code.startswith(('3315', '33211')) else 'Wire, tube or extrusion maker'), {'Mixed metals': 'Metal'}.get(com, com))
+        if 'FOUNDRY' in u or 'CAST' in u: kind = 'Foundry or forge'
+        out.append({'k': 'sba-' + key[:40], 'name': tidy(r['BorrName']), 'city': r['BorrCity'].title(), 'region': STATES.get(r['BorrState'], ''), 'pc': '', 'country': 'United States', 'com': com, 'also': [], 'forms': [form],
+                    'exp': .8, 'n': 0, 'first': '', 'last': '', 'active': False, 'new': False, 'src': 'sba', 'lat': None, 'lon': None, 'sgkind': kind,
+                    'addr': f"{street(r['BorrStreet'])}, {r['BorrCity'].title()}, {r['BorrState']} {r['BorrZip'][:5]}" if float(r['JobsSupported'] or 0) >= 5 and not LIKELY_HOME.search(r['BorrStreet']) else '',   # a very small firm's address may be someone's home
+                    'loan': [round(sum(float(x['GrossApproval']) for x in L)), r['ApprovalDate'][:7], int(float(r['JobsSupported'] or 0))]})
+    return out
+
+# ── United States: metal firms named in final EPA penalty orders (build/load_epa.py). Also the trade, not a purchase. ─────
+def epa():
+    out = []
+    for r in json.load(open(WORK + '/epa.json')):
+        com, kind = r['com'], r['kind']
+        form = 'Scrap metal' if com == 'Mixed metals' and kind == 'Recycler' else com + ' scrap' if kind == 'Recycler' else 'Metal' if com == 'Mixed metals' else com
+        out.append({'k': 'epa-' + re.sub(r'[^A-Z0-9]', '', r['name'].upper())[:40], 'name': r['name'], 'city': r['city'], 'region': STATES.get(r['st'], ''), 'pc': '', 'country': 'United States', 'com': com, 'also': [], 'forms': [form],
+                    'exp': .8, 'n': 0, 'first': '', 'last': '', 'active': False, 'new': False, 'src': 'epa', 'lat': None, 'lon': None, 'sgkind': kind or 'Manufacturer or other',
+                    'epa': [r['pen'], r['last'], r['n'], r['law']], 'addr': f"{r['addr']}, {r['city']}, {r['st']} {r['zip']}"})
+    return out
+
 # ── rules that touch a buyer: (rule id, strength). Direct, dated rules count most. ────────────────────────────────────
 def rules_for(l):
     c, com, scrap = l['country'], l['com'], all('scrap' in f.lower() for f in l['forms'])
@@ -234,6 +278,8 @@ def rules_for(l):
         if com == 'Copper': r.append(['us-232-copper', 'direct'])
         if com == 'Coffee': r.append(['us-301-forced-labor-coffee', 'check the product code'])
         if com == 'Battery metals': r.append(['us-232-critical-minerals', 'watch'])
+    if l['src'] in ('sba', 'epa') and com in ('Aluminum', 'Steel'): r.append(['us-232-alu-steel', 'if it buys imported metal'])
+    if l['src'] in ('sba', 'epa') and com == 'Copper': r.append(['us-232-copper', 'if it buys imported metal'])
     if l['src'] == 'ca':
         if com in ('Aluminum', 'Steel') : r.append(['us-232-alu-steel', 'if it sells into the US'])
         if com == 'Copper': r.append(['us-232-copper', 'if it sells into the US'])
@@ -259,8 +305,9 @@ if __name__ == '__main__':
     today = datetime.date.fromisoformat(os.environ.get('ASOF', datetime.date.today().isoformat()))
     for r in regs.values(): r['_days'] = (datetime.date.fromisoformat(r['key_date']) - today).days if r['key_date'] else -999
     geo = json.load(open(WORK + '/geo.json')) if os.path.exists(WORK + '/geo.json') else {}
+    spots = json.load(open(WORK + '/us_spots.json')) if os.path.exists(WORK + '/us_spots.json') else {}   # build/geocode_us.py
     out = []; drop = collections.Counter()
-    for l in U + C + us() + fda() + sg():
+    for l in U + C + us() + fda() + sg() + sba() + epa():
         u = l['name'].upper()
         if BANK.search(u): drop['bank or broker'] += 1; continue
         l['kind'] = l.get('sgkind') or kind_of(u, l['com']); l['big'] = bool(BIG.search(u))
@@ -271,6 +318,7 @@ if __name__ == '__main__':
         l['stage'], l['why'], l['price'] = stage(l, P, regs)
         g = geo.get(l['pc'].replace(' ', '')) if l['pc'] else None
         if g: l['lat'], l['lon'] = g[0], g[1]; l['city'] = l.get('city') or town(g[2]); l['region'] = l.get('region') or (g[3] if len(g) > 3 else '')
+        if l['src'] in ('sba', 'epa'): l['lat'], l['lon'] = spots.get(l['k'], [None, None])
         if l['src'] == 'ca': l['city'], l['region'] = l['addr'][0].title(), l['prov']
         if l['src'] == 'uk' and not l.get('city'): l['city'] = ''
         out.append(l)
@@ -280,18 +328,18 @@ if __name__ == '__main__':
     seen = {}; kept = []
     for l in out:
         key = (re.sub(r'[^A-Z0-9]+', '', re.sub(r'\b(LTD|LIMITED|PLC|LLP|LLC|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|PTE|GMBH|BV|SA|THE)\b', ' ', l['name'].upper().replace('&', ' AND '))), l['country'])
-        if key in seen: drop['listed twice'] += 1; seen[key]['also'] = [*dict.fromkeys(seen[key]['also'] + [c for c in [l['com'], *l['also']] if c != seen[key]['com']])]; print('merged', l['name'], l['src'], '→', seen[key]['name'], seen[key]['src']); continue
+        if key in seen: drop['listed twice'] += 1; [seen[key].setdefault(f, l[f]) for f in ('loan', 'epa', 'addr') if l.get(f) and f not in seen[key]]; seen[key]['also'] = [*dict.fromkeys(seen[key]['also'] + [c for c in [l['com'], *l['also']] if c != seen[key]['com']])]; print('merged', l['name'], l['src'], '→', seen[key]['name'], seen[key]['src']); continue
         seen[key] = l; kept.append(l)
     out = kept
-    cols = ['id', 'name', 'city', 'region', 'country', 'com', 'also', 'forms', 'kind', 'big', 'stage', 'why', 'first', 'last', 'n', 'mask', 'years', 'exp', 'price', 'rules', 'src', 'lat', 'lon', 'breadth', 'base']
+    cols = ['id', 'name', 'city', 'region', 'country', 'com', 'also', 'forms', 'kind', 'big', 'stage', 'why', 'first', 'last', 'n', 'mask', 'years', 'exp', 'price', 'rules', 'src', 'lat', 'lon', 'breadth', 'base', 'loan', 'epa', 'addr']
     rows = [[l['k'], fixed(l['name']), l.get('city', ''), l.get('region', ''), l['country'], l['com'], l['also'], l['forms'], l['kind'] or 'Manufacturer or other', l['big'], l['stage'], l['why'], l['first'], l['last'], l['n'],
-             l.get('mask', ''), l.get('years', []), l['exp'], l['price'], l['rules'], l['src'], l.get('lat'), l.get('lon'), l.get('breadth'), base_of(l['name']) if l['src'] == 'uk' else ''] for l in out]
+             l.get('mask', ''), l.get('years', []), l['exp'], l['price'], l['rules'], l['src'], l.get('lat'), l.get('lon'), l.get('breadth'), base_of(l['name']) if l['src'] == 'uk' else '', l.get('loan'), l.get('epa'), l.get('addr', '') if isinstance(l.get('addr'), str) else ''] for l in out]
     json.dump({'built': today.isoformat(), 'months': months, 'cols': cols, 'rows': rows}, open(OUT + '/leads.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     json.dump({'built': today.isoformat(), 'source': 'World Bank Commodity Price Data (Pink Sheet), monthly averages', 'prices': P}, open(OUT + '/prices.json', 'w'), separators=(',', ':'))
     json.dump(sorted({l['pc'] for l in U + C if l['pc']}), open(WORK + '/postcodes.json', 'w'))
     print(len(rows), 'leads', os.path.getsize(OUT + '/leads.json') // 1024, 'KB; dropped', dict(drop))
     t = collections.Counter((l['src'], l['com'], l['stage']) for l in out)
-    for src in ('uk', 'ca', 'us', 'fda', 'sg'):
+    for src in ('uk', 'ca', 'us', 'fda', 'sg', 'sba', 'epa'):
         for fam in [*FORMS, 'Mixed metals']: print(src, fam.ljust(16), {s: t[(src, fam, s)] for s in order if t[(src, fam, s)]})
     print('hot reasons', collections.Counter(w for l in out for w in l['why']))
     print('mapped', sum(1 for l in out if l.get('lat')))

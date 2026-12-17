@@ -1,8 +1,8 @@
 /* Home: what changed, who to call, and one place to ask. */
-import { Store, dayName, dateRange, pctText, priceLabel } from '../assets/store.js?v=20261217b';
-import { Session } from '../assets/session.js?v=20261217b';
-import { Ask } from '../assets/ask.js?v=20261217b';
-import { openLead, leadColumns, stage, place } from './lead.js?v=20261217b';
+import { Store, dayName, dateRange, pctText, priceLabel } from '../assets/store.js?v=20261217c';
+import { Session } from '../assets/session.js?v=20261217c';
+import { Ask } from '../assets/ask.js?v=20261217c';
+import { openLead, leadColumns, stage, place } from './lead.js?v=20261217c';
 
 /** How many leads a rule lands on; where it only bites on sales into that market, say so. */
 const touched = r => { const L = Store.find({ rule: r.id }), n = L.filter(l => l.rules.some(x => x[0] === r.id && x[1] === 'direct')).length; return n ? `${n} leads` : `${L.length} leads, if they sell into the ${r.where.replace('European Union', 'EU')}`; };
@@ -32,6 +32,6 @@ async function render({ el, ui, esc, $, $$, app }) {
   ui.table($('#hm-t', el), { columns: leadColumns, rows: leads.slice(0, 8), pageSize: 8, onRow: openLead });
   $('#hm-ask', el).onsubmit = e => { e.preventDefault(); const v = $('#hm-ask input', el).value.trim(); Ask.open(v || role.question); };
   $$('[data-q]', el).forEach(b => { b.onclick = () => Ask.open(b.dataset.q); });
-  ui.addMethod('<h4 class="sys-card-label">Hot, warm and cold</h4><p class="pl-p">Warm firms imported in the last three months of the record. Hot firms did too, and have a dated reason: a first import, a rule about to start, or a price move of 15% or more. Cold firms imported before, or are registered in the trade.</p>');
+  ui.addMethod('<h4 class="sys-card-label">Hot, warm and cold</h4><p class="pl-p">Warm firms imported in the last three months of the record. Hot firms did too, and have a dated reason: a first import, a rule about to start, or a price move of 15% or more. Cold firms imported before, or are on a public record as being in the trade.</p>');
 }
 export default { id: 'home', name: 'Home', color: '#005836', group: 'Home', views: [{ id: 'overview', name: 'Home', render }] };

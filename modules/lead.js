@@ -1,8 +1,8 @@
 /* One lead in the side panel: why now, the next step, who to find, and every draft. Any screen can open it. */
-import { Inspector, UI, esc, App } from '../assets/core.js?v=20261217b';
-import { Store, SRC, FACTORS, monthShort, monthName, pctText, priceText, dateRange } from '../assets/store.js?v=20261217b';
-import { drafts, asText, lookups, STEPS } from '../assets/drafts.js?v=20261217b';
-import { Pipeline, COLS } from '../assets/pipeline.js?v=20261217b';
+import { Inspector, UI, esc, App } from '../assets/core.js?v=20261217c';
+import { Store, SRC, FACTORS, monthShort, monthName, pctText, priceText, dateRange } from '../assets/store.js?v=20261217c';
+import { drafts, asText, lookups, STEPS } from '../assets/drafts.js?v=20261217c';
+import { Pipeline, COLS } from '../assets/pipeline.js?v=20261217c';
 
 export const stage = s => `<span class="st" data-s="${s}">${s}</span>`;
 export const STAGE_COLOR = { Hot: '#c8451b', Warm: '#c98a12', Cold: '#559099' };
@@ -18,7 +18,7 @@ export function openLead(l) {
   Inspector.open({
     title: esc(l.name), sub: esc(`${place(l)} · ${l.kind}`), color: STAGE_COLOR[l.stage], fold: true,
     sections: [
-      { label: 'Why now', html: `<p class="pl-p" style="margin-bottom:14px">${esc(Store.reason(l))}</p>${activity(l)}${UI.kv({ Status: stage(l.stage), Score: String(l.score), Buys: esc(l.forms.join(', ')), [p ? 'Price, 3 months' : 'Commodity']: p ? move(p.chg3) : esc(l.com) })}` },
+      { label: 'Why now', html: `<p class="pl-p" style="margin-bottom:14px">${esc(Store.reason(l))}${l.epa ? ' Background only: keep it out of your messages.' : ''}</p>${activity(l)}${UI.kv({ Status: stage(l.stage), Score: String(l.score), Buys: esc(l.forms.join(', ')), ...(l.addr ? { Address: esc(l.addr) } : {}), [p ? 'Price, 3 months' : 'Commodity']: p ? move(p.chg3) : esc(l.com) })}` },
       { label: 'Next step', html: step('email', t.email) },
       { label: 'LinkedIn request, day 3', html: step('connect', t.connect) }, { label: 'Call, day 5', html: step('call', t.call) }, { label: 'LinkedIn message, day 8', html: step('message', t.message) },
       { label: 'Find the right person', html: `<div class="lk">${lookups(l).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}<span>${esc(x.sub)}</span></a>`).join('')}</div>` },

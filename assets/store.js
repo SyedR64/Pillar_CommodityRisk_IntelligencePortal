@@ -1,7 +1,7 @@
 /* Pillar GTM OS data store: loads the datasets once and answers the questions every screen asks.
    Stage (Hot, Warm, Cold) is a fact from the import record, set in build/build_leads.py. The score only orders leads
    inside a stage, and its weights belong to the visitor (the Signal lab writes them, every screen reads them). */
-import { Data } from './core.js?v=20261217b';
+import { Data } from './core.js?v=20261217c';
 
 export const COMMODITIES = ['Aluminum', 'Copper', 'Nickel', 'Zinc', 'Lead', 'Tin', 'Steel', 'Precious metals', 'Battery metals', 'Mixed metals', 'Coffee'];
 export const STAGES = ['Hot', 'Warm', 'Cold'];
@@ -10,6 +10,8 @@ export const SRC = {
   ca: { name: 'Canadian Importers Database', by: 'Innovation, Science and Economic Development Canada', url: 'https://ised-isde.canada.ca/site/canadian-importers-database/en', every: 'Yearly', asof: '2024 list', licence: 'Contains information licensed under the Open Government Licence – Canada.' },
   fda: { name: 'US food importer list', by: 'US Food and Drug Administration', url: 'https://www.fda.gov/food/importing-food-products-united-states/foreign-suppliers-verification-programs-fsvp-list-participants', every: 'Quarterly', asof: 'July to September 2026', licence: '' },
   sg: { name: 'Singapore company register', by: 'Accounting and Corporate Regulatory Authority', url: 'https://data.gov.sg/collections/2/view', every: 'Ongoing', asof: 'December 2026', licence: 'Contains information from data.gov.sg under the Singapore Open Data Licence.' },
+  sba: { name: 'US small business loans', by: 'Small Business Administration', url: 'https://data.sba.gov/en/dataset/7-a-504-foia', every: 'Quarterly', asof: 'Loans to September 30, 2026', licence: '' },
+  epa: { name: 'EPA penalty orders', by: 'US Environmental Protection Agency', url: 'https://echo.epa.gov/tools/data-downloads', every: 'Weekly', asof: 'Orders from 2022 to December 2026', licence: '' },
   us: { name: 'US ocean bills of lading', by: 'US Customs and Border Protection vessel manifests', url: 'https://www.ecfr.gov/current/title-19/chapter-I/part-103/subpart-C/section-103.31', every: 'Daily, through a data reseller', asof: 'April 2026 pull', licence: '' },
 };
 
@@ -26,11 +28,14 @@ export const DEFAULT_WEIGHTS = { recency: 25, steady: 15, exposure: 15, price: 1
 const WKEY = 'pillar-weights';
 const clamp = x => Math.max(0, Math.min(1, x));
 
+/** Sources that show a firm in the trade, but never an import. */
+const NO_IMPORT = new Set(['sg', 'sba', 'epa']);
+
 /** Each factor as 0 to 1 for one lead. This is the judgement in the product: change a line here and every screen re-ranks. */
 export function factorsOf(l, price, rules) {
   const ago = l.src === 'uk' ? l.mask.length - 1 - l.mask.lastIndexOf('1') : null;                       // months since the last import
-  const recency = l.src === 'uk' ? clamp(1 - ago * .1) : l.src === 'fda' ? .8 : l.src === 'us' ? .35 : l.src === 'sg' ? 0 : l.last === '2024' ? .15 : .08;
-  const steady = l.src === 'uk' ? l.n / l.mask.length : l.src === 'ca' ? l.n / 3 * .8 : l.src === 'fda' ? .4 : l.src === 'sg' ? 0 : clamp(Math.log10(l.n || 1) / 3);
+  const recency = l.src === 'uk' ? clamp(1 - ago * .1) : l.src === 'fda' ? .8 : l.src === 'us' ? .35 : NO_IMPORT.has(l.src) ? 0 : l.last === '2024' ? .15 : .08;
+  const steady = l.src === 'uk' ? l.n / l.mask.length : l.src === 'ca' ? l.n / 3 * .8 : l.src === 'fda' ? .4 : NO_IMPORT.has(l.src) ? 0 : clamp(Math.log10(l.n || 1) / 3);
   const move = price ? clamp(Math.abs(price.chg3) / .25 * .5 + price.vol12 / .5 * .5) : .3;               // no public price series: neutral
   const rule = Math.max(0, ...l.rules.map(([id, how]) => { const r = rules[id]; if (!r) return 0; return how === 'direct' ? (r.days >= 0 && r.days <= 120 ? 1 : .5) : how === 'watch' ? .15 : .25; }));
   return { recency, steady, exposure: l.exp, price: move, rule, fit: l.big ? 0 : l.kind === 'Manufacturer or other' ? .4 : 1 };
@@ -69,12 +74,12 @@ export const Store = {
   price(l) { return Store.prices[l.price] || null; },
   /** Upcoming events for a lead: its commodity, its part of the world first. */
   eventsFor(l, n = 2) {
-    const home = { uk: 'Europe', ca: 'Americas', us: 'Americas', fda: 'Americas', sg: 'Asia Pacific' }[l.src], scrap = l.com === 'Mixed metals' || l.forms.some(f => /scrap/i.test(f));
+    const home = { uk: 'Europe', ca: 'Americas', us: 'Americas', fda: 'Americas', sba: 'Americas', epa: 'Americas', sg: 'Asia Pacific' }[l.src], scrap = l.com === 'Mixed metals' || l.forms.some(f => /scrap/i.test(f));
     return Store.events.filter(e => e.days != null && e.days >= 0 && (e.commodities.includes(l.com) || (scrap && e.commodities.includes('Scrap'))))
       .sort((a, b) => (b.region === home) - (a.region === home) || a.days - b.days).slice(0, n);
   },
   /** Leads an event is worth pitching to before it opens. */
-  leadsFor(e) { const reg = { Europe: ['uk'], Americas: ['ca', 'us', 'fda'], 'Asia Pacific': ['sg'] }[e.region] || ['sg', 'uk']; return Store.find().filter(l => reg.includes(l.src) && (e.commodities.includes(l.com) || (e.commodities.includes('Scrap') && (l.com === 'Mixed metals' || l.forms.some(f => /scrap/i.test(f)))))); },
+  leadsFor(e) { const reg = { Europe: ['uk'], Americas: ['ca', 'us', 'fda', 'sba', 'epa'], 'Asia Pacific': ['sg'] }[e.region] || ['sg', 'uk']; return Store.find().filter(l => reg.includes(l.src) && (e.commodities.includes(l.com) || (e.commodities.includes('Scrap') && (l.com === 'Mixed metals' || l.forms.some(f => /scrap/i.test(f)))))); },
   /** One sentence: why call this firm now. Every figure in it comes from the datasets. */
   reason(l) {
     const p = Store.price(l), form = boughtAs(l), out = [];
@@ -82,6 +87,8 @@ export const Store = {
     else if (l.src === 'uk' && l.stage !== 'Cold') out.push(`Imported ${form} in ${l.n} of the last ${l.mask.length} months, most recently ${monthName(l.last)}`);
     else if (l.src === 'uk') out.push(`Imported ${form} in ${l.n} months, then stopped after ${monthName(l.last)}`);
     else if (l.src === 'fda') out.push('Brought coffee into the US between July and September 2026');
+    else if (l.src === 'sba') out.push(loanText(l));
+    else if (l.src === 'epa') out.push(epaText(l));
     else if (l.src === 'sg') out.push(`${l.forms[0]} in Singapore`);
     else if (l.src === 'ca') out.push(`On Canada's major-importer list for ${form} in ${l.years.join(', ')}`);
     else out.push(`${Number(l.n).toLocaleString('en-US')} ocean shipments in the April 2026 manifest pull`);
@@ -92,6 +99,11 @@ export const Store = {
   },
   counts(rows = Store.leads) { return Object.fromEntries(STAGES.map(s => [s, rows.filter(l => l.stage === s).length])); },
 };
+const money = n => n >= 1e6 ? `$${(n / 1e6).toFixed(1).replace('.0', '')} million` : `$${n.toLocaleString('en-US')}`;
+/** A federal small business loan: [total, latest month, jobs]. */
+export const loanText = l => `Approved for ${money(l.loan[0])} in federal small business loans, latest ${monthName(l.loan[1])}${l.loan[2] ? `. ${l.loan[2]} ${l.loan[2] === 1 ? 'job' : 'jobs'}` : ''}`;
+/** Final EPA penalty orders: [total, latest month, how many, what over]. */
+export const epaText = l => `${l.epa[2] === 1 ? 'EPA penalty order' : `${l.epa[2]} EPA penalty orders, latest`} in ${monthName(l.epa[1])}: $${l.epa[0].toLocaleString('en-US')} over ${l.epa[3].join(' and ')} rules`;
 /** What to call the goods. The months are counted across every form of the metal, so name one form only when there is just one. */
 export const boughtAs = l => (l.forms.length === 1 ? l.forms[0] : l.com).toLowerCase();
 function rescore() {

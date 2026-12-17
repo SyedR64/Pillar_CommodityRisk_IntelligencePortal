@@ -1,10 +1,10 @@
 /* Where the leads come from, and how the same idea works in countries that keep importer names private. */
-import { Store } from '../assets/store.js?v=20261217b';
+import { Store } from '../assets/store.js?v=20261217c';
 const ROUTE = { 'Names published': '#005836', 'Company register': '#559099', 'Paid shipment records': '#c98a12', 'No public names found': '#8b8f8b' };
 
 async function data({ el, ui, esc, $ }) {
   await Store.ready();
-  const n = Object.fromEntries(['uk', 'ca', 'us', 'fda', 'sg'].map(s => [s, Store.leads.filter(l => l.src === s).length]));
+  const n = Object.fromEntries(['uk', 'ca', 'us', 'fda', 'sg', 'sba', 'epa'].map(s => [s, Store.leads.filter(l => l.src === s).length]));
   const card = s => `<section class="sys-card"><div style="display:flex;justify-content:space-between;gap:16px;align-items:baseline"><h2 class="pl-h"><a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(s.name)}</a></h2>${n[s.id] ? `<strong>${n[s.id].toLocaleString('en-US')} leads</strong>` : ''}</div><p class="pl-p">${esc(s.by)}</p>${ui.kv({ Gives: esc(s.gives), Updated: esc(s.every), Cost: esc(s.cost), Limit: esc(s.limit) })}</section>`;
   el.innerHTML = `<div class="pl-col">${ui.pageHead({ title: 'Data', sub: 'Public records first. Pay only where a government will not name the buyer.' })}<h2 class="pl-h">In use</h2><div class="pl-two">${Store.sources.filter(s => s.used).map(card).join('')}</div><h2 class="pl-h">Next to add</h2><div class="pl-two">${Store.sources.filter(s => !s.used).map(card).join('')}</div></div>`;
 }

@@ -14,7 +14,9 @@ FACTORS = ['recency', 'steady', 'exposure', 'price', 'rule', 'fit']
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 SOURCE = {'uk': 'UK importer register (HMRC), to October 2026', 'ca': 'Canadian Importers Database, 2024 list',
           'fda': 'US FDA food importer list, July to September 2026', 'sg': 'Singapore company register (ACRA), December 2026',
-          'us': 'US ocean bills of lading, April 2026 pull'}
+          'us': 'US ocean bills of lading, April 2026 pull', 'sba': 'US Small Business Administration loan file, to September 2026',
+          'epa': 'EPA final penalty orders, 2022 to December 2026'}
+NO_IMPORT = ('sg', 'sba', 'epa')   # the record shows the trade, never an import
 
 
 def _load(name):
@@ -87,8 +89,8 @@ def _clamp(x):
 def factors(x, now=None):
     src, p = x['src'], PRICES.get(x['price'])
     recency = (_clamp(1 - (len(x['mask']) - 1 - x['mask'].rfind('1')) * .1) if src == 'uk' else .8 if src == 'fda' else .35 if src == 'us'
-               else 0 if src == 'sg' else .15 if x['last'] == '2024' else .08)
-    steady = (x['n'] / len(x['mask']) if src == 'uk' else x['n'] / 3 * .8 if src == 'ca' else .4 if src == 'fda' else 0 if src == 'sg'
+               else 0 if src in NO_IMPORT else .15 if x['last'] == '2024' else .08)
+    steady = (x['n'] / len(x['mask']) if src == 'uk' else x['n'] / 3 * .8 if src == 'ca' else .4 if src == 'fda' else 0 if src in NO_IMPORT
               else _clamp(math.log10(x['n'] or 1) / 3))
     move = _clamp(abs(p['chg3']) / .25 * .5 + p['vol12'] / .5 * .5) if p else .3
 
@@ -119,6 +121,22 @@ def score(x, w=None, now=None):
     return js_round(sum(w[k] * f[k] for k in FACTORS) / (sum(w.values()) or 1) * 100)
 
 
+def money(n):
+    return '$' + f'{n / 1e6:.1f}'.replace('.0', '') + ' million' if n >= 1e6 else f'${n:,}'
+
+
+def loan_text(x):
+    amount, month, jobs = x['loan']
+    tail = f". {jobs} {'job' if jobs == 1 else 'jobs'}" if jobs else ''
+    return f'Approved for {money(amount)} in federal small business loans, latest {month_name(month)}{tail}'
+
+
+def epa_text(x):
+    total, month, n, over = x['epa']
+    head = 'EPA penalty order' if n == 1 else f'{n} EPA penalty orders, latest'
+    return f"{head} in {month_name(month)}: ${total:,} over {' and '.join(over)} rules"
+
+
 def reason(x, now=None):
     """One sentence: why call this firm now."""
     p, form, out, src = PRICES.get(x['price']), bought_as(x), [], x['src']
@@ -130,6 +148,10 @@ def reason(x, now=None):
         out.append(f"Imported {form} in {x['n']} months, then stopped after {month_name(x['last'])}")
     elif src == 'fda':
         out.append('Brought coffee into the US between July and September 2026')
+    elif src == 'sba':
+        out.append(loan_text(x))
+    elif src == 'epa':
+        out.append(epa_text(x))
     elif src == 'sg':
         out.append(f"{x['forms'][0]} in Singapore")
     elif src == 'ca':
@@ -187,7 +209,7 @@ def lead_line(x, sc):
 
 
 def events_for(x, n=3):
-    home = {'uk': 'Europe', 'ca': 'Americas', 'us': 'Americas', 'fda': 'Americas', 'sg': 'Asia Pacific'}[x['src']]
+    home = {'uk': 'Europe', 'ca': 'Americas', 'us': 'Americas', 'fda': 'Americas', 'sba': 'Americas', 'epa': 'Americas', 'sg': 'Asia Pacific'}[x['src']]
     scrap = x['com'] == 'Mixed metals' or any('scrap' in f.lower() for f in x['forms'])
     ev = [e for e in EVENTS if e['start'] and days_to(e['start']) >= 0 and (x['com'] in e['commodities'] or (scrap and 'Scrap' in e['commodities']))]
     return sorted(ev, key=lambda e: (e['region'] != home, e['start']))[:n]
@@ -197,6 +219,10 @@ def lead_text(x, weights=None):
     L = [f"{x['name']} ({x['stage']}, score {score(x, weights)} of 100)", f"Where: {', '.join(v for v in (x['city'], x['region'], x['country']) if v)}",
          f"Type of firm: {x['kind']}" + ('. Large group, likely to have its own trading desk' if x['big'] else ''),
          f"Buys: {', '.join(x['forms'])}" + (f". Also: {', '.join(x['also'])}" if x['also'] else ''), f'Why now: {reason(x)}', f"Source: {SOURCE[x['src']]}"]
+    if x.get('addr'):
+        L.append(f"Address: {x['addr']}")
+    if x['src'] in ('sba', 'epa'):
+        L.append('Note: known to be in the trade. Nothing here shows an import or a purchase.')
     if x['src'] == 'sg':
         L.append('Note: registered in the trade. Its imports are not public, so nothing shows that it is buying now.')
     for a, how in x['rules']:

@@ -1,6 +1,6 @@
 /* The line to the AI chat (api/index.py), and the small amount of markdown its answers use.
    Nothing here knows the key: the page asks /api, and the server asks the model. */
-import { esc } from './core.js?v=20261217b';
+import { esc } from './core.js?v=20261217c';
 
 /* The copy on GitHub Pages has no server of its own, so it uses the one next to the main site. */
 const BASE = location.hostname.endsWith('github.io') ? 'https://pillar-desk.vercel.app/api' : '/api';

@@ -62,6 +62,30 @@
    "limit": "Shows the trade, not an import."
   },
   {
+   "id": "sba",
+   "name": "Small business loans",
+   "by": "US Small Business Administration",
+   "country": "United States",
+   "gives": "Firm, address, loan size, date and jobs, by industry",
+   "every": "Quarterly",
+   "cost": "Free",
+   "used": true,
+   "url": "https://data.sba.gov/en/dataset/7-a-504-foia",
+   "limit": "Shows a firm's size and trade, not an import. No phone or owner names. Used here for loans of $150,000 or more since October 2024."
+  },
+  {
+   "id": "epa",
+   "name": "EPA penalty orders",
+   "by": "US Environmental Protection Agency",
+   "country": "United States",
+   "gives": "Metal plants and scrap yards by name and address, with the penalty",
+   "every": "Weekly",
+   "cost": "Free",
+   "used": true,
+   "url": "https://echo.epa.gov/tools/data-downloads",
+   "limit": "Shows a firm's trade, not an import. No phone or owner names. Final orders since 2022, picked by hand."
+  },
+  {
    "id": "wb",
    "name": "Commodity price data",
    "by": "World Bank",
