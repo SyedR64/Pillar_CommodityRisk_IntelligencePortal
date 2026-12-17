@@ -1,7 +1,7 @@
 /* New signals: dated public events that name a company, newest first, each one a click away from the outreach board. */
-import { Store, COMMODITIES, KINDS, dayName, daysTo } from '../assets/store.js?v=20261217i';
-import { Pipeline } from '../assets/pipeline.js?v=20261217i';
-import { openLead } from './lead.js?v=20261217i';
+import { Store, COMMODITIES, KINDS, dayName, daysTo } from '../assets/store.js?v=20261217j';
+import { Pipeline } from '../assets/pipeline.js?v=20261217j';
+import { openLead } from './lead.js?v=20261217j';
 
 export const ago = iso => { const n = -daysTo(iso); return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 14 ? `${n} days ago` : dayName(iso, false); };
 export async function newSignals({ el, ui, esc, $, $$, params }) {

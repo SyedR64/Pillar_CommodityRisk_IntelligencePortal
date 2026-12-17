@@ -276,6 +276,7 @@ def event_line(e):
 def signal_line(s):
     place = ', '.join(v for v in (s['city'], s['country']) if v)
     note = ' Background only: never mention it in a message.' if s['kind'] in ('recall', 'inspection') else ''
+    if s['kind'] == 'filing': note += ' Only a phrase match, often standard risk wording: say the report mentions it, not that the firm said it was affected.'
     return f"- {s['name']} | {day_name(s['date'])} | {SIGNAL_KIND[s['kind']]} | {s['com']} | {place} | {s['what']} Source: {s['source']}.{note}"
 
 

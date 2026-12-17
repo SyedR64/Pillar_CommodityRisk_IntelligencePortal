@@ -1,6 +1,6 @@
 /* What to say to one lead, and when. Every sentence is built from that lead's own record, so nothing is sent that the data
    does not support. The order is the one the plan calls for: signal, email, LinkedIn request, call, LinkedIn message. */
-import { Store, boughtAs, dayName, monthName, priceLabel, dateRange } from './store.js?v=20261217i';
+import { Store, boughtAs, dayName, monthName, priceLabel, dateRange } from './store.js?v=20261217j';
 
 export const STEPS = [
   { id: 'email', name: 'Email', day: 1 }, { id: 'connect', name: 'LinkedIn request', day: 3 },
@@ -25,7 +25,9 @@ function saw(l) {
   const co = short(l), t = thing(l);
   if (l.src === 'sig') { const s = l.sig[0], on = dayName(s.date, false);
     if (s.kind === 'contract') return `I saw that ${co} won a contract on ${on} that involves ${t}. Congratulations.`;
-    if (s.kind === 'filing') return `I read what ${co} said about ${t} costs in its ${on} filing.`;
+    if (s.kind === 'filing') {   // a phrase match, often standard risk wording: say the report mentions it, never what the firm said or felt
+      const own = `${co}'${/s$/i.test(co) ? '' : 's'}`, [, doc, words] = s.what.match(/^Its (.+?) to investors mentions “(.+?)”/) || [];
+      return doc ? `I saw that ${own} ${on} ${doc} mentions ${words.replace(/^midwest premium$/i, 'the Midwest premium on aluminum')}.` : `I saw ${own} ${on} filing.`; }
     if (s.kind === 'trade') return `I saw ${co} named in a ${s.source} notice on ${on} that involves ${t}.`;
     if (s.kind === 'news') return `I read the ${on} news about ${co}.`;
     return `I see ${co} works with ${t}${l.city ? ` in ${l.city}` : ''}.`; }

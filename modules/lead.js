@@ -1,8 +1,8 @@
 /* One lead in the side panel: why now, the next step, who to find, and every draft. Any screen can open it. */
-import { Inspector, UI, esc, App } from '../assets/core.js?v=20261217i';
-import { Store, SRC, FACTORS, monthShort, monthName, pctText, priceText, dateRange, dayName } from '../assets/store.js?v=20261217i';
-import { drafts, asText, lookups, STEPS } from '../assets/drafts.js?v=20261217i';
-import { Pipeline, COLS } from '../assets/pipeline.js?v=20261217i';
+import { Inspector, UI, esc, App } from '../assets/core.js?v=20261217j';
+import { Store, SRC, FACTORS, monthShort, monthName, pctText, priceText, dateRange, dayName } from '../assets/store.js?v=20261217j';
+import { drafts, asText, lookups, STEPS } from '../assets/drafts.js?v=20261217j';
+import { Pipeline, COLS } from '../assets/pipeline.js?v=20261217j';
 
 export const stage = s => `<span class="st" data-s="${s}">${s}</span>`;
 export const STAGE_COLOR = { Hot: '#c8451b', Warm: '#c98a12', Cold: '#559099', New: '#005836' };
