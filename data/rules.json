@@ -1,0 +1,211 @@
+{
+ "checked": "2026-12-17",
+ "items": [
+  {
+   "id": "uk-cbam-2027",
+   "name": "UK carbon border charge",
+   "short": "The UK carbon border charge",
+   "where": "United Kingdom",
+   "status": "Starts soon",
+   "date": "2027-01-01",
+   "date_label": "Applies to imports from this day",
+   "what": "Imported aluminum and steel will carry a carbon charge. Firms bringing in more than £50,000 of covered goods a year have to register. The first payment is due in May 2028, for 2027 imports.",
+   "who": "UK importers of aluminum and steel. Scrap is reported to be outside the charge.",
+   "opener": "The UK carbon border charge starts January 1 for aluminum and steel. Any contract you sign now carries a cost that moves with carbon as well as metal. Is that in your 2027 pricing yet?",
+   "commodities": [
+    "Aluminum",
+    "Steel"
+   ],
+   "confidence": "Confirmed",
+   "note": "The scrap exclusion comes from a law-firm summary, not the government page.",
+   "source_title": "GOV.UK: Check if you'll need to register for CBAM (updated 10 Nov 2026) and CBAM factsheet",
+   "source_url": "https://www.gov.uk/government/collections/check-if-youll-need-to-register-for-carbon-border-adjustment-mechanism-cbam",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "eu-eudr-2026",
+   "name": "EU deforestation rule",
+   "short": "The EU deforestation rule",
+   "where": "European Union",
+   "status": "Starts soon",
+   "date": "2026-12-30",
+   "date_label": "Applies to large and medium firms; smaller firms follow June 30, 2027",
+   "what": "Coffee sold in the EU must be traced to land that was not recently cleared. Instant coffee joins on December 30, 2027.",
+   "who": "EU coffee importers and roasters, and UK firms that sell into the EU.",
+   "opener": "From December 30, coffee sold into the EU needs proof of origin. Compliant lots may price differently from the exchange. Are you covered if that gap widens?",
+   "commodities": [
+    "Coffee"
+   ],
+   "confidence": "Confirmed",
+   "note": "Check for a last-minute change before you use this line: the rule has been delayed before.",
+   "source_title": "European Commission, Environment: Commission updates product scope and tools to support EUDR (13 July 2026)",
+   "source_url": "https://environment.ec.europa.eu/news/commission-updates-product-scope-and-tools-support-eudr-2026-07-13_en",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "eu-cbam-definitive-2027",
+   "name": "EU carbon border certificates",
+   "short": "EU carbon certificate sales",
+   "where": "European Union",
+   "status": "Starts soon",
+   "date": "2027-02-01",
+   "date_label": "Certificate sales open; first yearly declaration is due September 30, 2027",
+   "what": "Importers above 50 tons must buy certificates priced from EU carbon auctions.",
+   "who": "EU importers of aluminum and steel.",
+   "opener": "From February 1, EU importers of aluminum and steel buy certificates priced off the carbon auctions. That is a second moving price on every ton. How are you budgeting for it?",
+   "commodities": [
+    "Aluminum",
+    "Steel"
+   ],
+   "confidence": "Confirmed",
+   "note": "",
+   "source_title": "Regulation (EU) 2025/2083 amending the CBAM Regulation, Official Journal (EUR-Lex)",
+   "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ%3AL_202502083",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "us-232-alu-steel",
+   "name": "US aluminum and steel tariffs",
+   "short": "The US aluminum and steel tariff",
+   "where": "United States",
+   "status": "In force",
+   "date": "2026-06-08",
+   "date_label": "Latest change took effect",
+   "what": "Duty of 50% on aluminum and steel articles is now charged on the full value of the product. Many goods made from them pay 25%, some 15%.",
+   "who": "US importers of aluminum, steel and goods made from them, and Canadian firms that ship to them.",
+   "opener": "Since April, the 50% tariff applies to the full value of the metal, so a price move now costs you one and a half times. Do you lock the metal price when you sign, or when it lands?",
+   "commodities": [
+    "Aluminum",
+    "Steel"
+   ],
+   "confidence": "Confirmed",
+   "note": "",
+   "source_title": "Federal Register, Proclamation 11021 of April 2, 2026 (and FR doc 2026-11314, June 2026 amendment)",
+   "source_url": "https://www.federalregister.gov/documents/full_text/html/2026/04/09/2026-06960.html",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "us-232-copper",
+   "name": "US copper tariff",
+   "short": "The US copper tariff",
+   "where": "United States",
+   "status": "In force",
+   "date": "2026-04-06",
+   "date_label": "Moved to full value",
+   "what": "Semi-finished copper such as rod, tube and wire pays 50% on its full value. Goods heavy in copper mostly pay 25%. Cathode, ore and scrap were left out when the tariff began.",
+   "who": "US importers of copper rod, tube, wire and sheet.",
+   "opener": "Copper rod and tube have paid 50% on full value since April. With copper up by a fifth in a year, the duty bill has grown with it. Is that part of your hedge?",
+   "commodities": [
+    "Copper"
+   ],
+   "confidence": "Confirmed",
+   "note": "",
+   "source_title": "Federal Register, Proclamation 11021 of April 2, 2026",
+   "source_url": "https://www.federalregister.gov/documents/full_text/html/2026/04/09/2026-06960.html",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "us-232-refined-copper",
+   "name": "US refined copper decision",
+   "short": "A US duty on refined copper",
+   "where": "United States",
+   "status": "Watch",
+   "date": "2027-01-01",
+   "date_label": "Date a 15% duty could begin, if the President decides to",
+   "what": "A 15% duty on refined copper was planned from 2027, rising to 30% in 2028. We found no decision either way.",
+   "who": "US buyers of copper cathode.",
+   "opener": "Nobody knows yet whether refined copper gets a duty in January. The gap between New York and London prices will move either way. Are you holding that risk?",
+   "commodities": [
+    "Copper"
+   ],
+   "confidence": "Not decided",
+   "note": "Check the Federal Register before using this line.",
+   "source_title": "Federal Register, Proclamation 10962 of July 30, 2025 (Adjusting Imports of Copper) plus CRS Insight IN12614",
+   "source_url": "https://www.federalregister.gov/documents/full_text/html/2025/08/05/2025-14893.html",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "eu-wsr-scrap-2027",
+   "name": "EU scrap export limits",
+   "short": "New EU scrap export rules",
+   "where": "European Union",
+   "status": "Scheduled",
+   "date": "2027-05-21",
+   "date_label": "Exports to countries outside the approved list stop",
+   "what": "Non-hazardous waste may only leave the EU for approved countries. Metal scrap is expected to be covered but the official page does not name it.",
+   "who": "Scrap buyers outside the EU, and EU recyclers.",
+   "opener": "EU waste export rules tighten on May 21. If less scrap leaves Europe, the discount you buy at will move. Want to see what that does to your margin?",
+   "commodities": [
+    "Aluminum",
+    "Copper",
+    "Steel"
+   ],
+   "confidence": "Partly confirmed",
+   "note": "Whether metal scrap is covered is not stated on the official page.",
+   "source_title": "European Commission, Environment: Waste shipments (Regulation (EU) 2024/1157)",
+   "source_url": "https://environment.ec.europa.eu/topics/waste-and-recycling/waste-shipments_en",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "eu-steel-regulation-2026",
+   "name": "EU steel quotas",
+   "short": "The new EU steel quotas",
+   "where": "European Union",
+   "status": "In force",
+   "date": "2026-07-01",
+   "date_label": "New quotas replaced the old safeguard",
+   "what": "Tariff-free steel imports are capped at 18.3 million tons a year. Above the cap, the duty is 50%.",
+   "who": "EU steel importers.",
+   "opener": "Since July, EU steel above the quota pays 50%. Timing now matters as much as price. How are you covering orders that might land after the quota fills?",
+   "commodities": [
+    "Steel"
+   ],
+   "confidence": "Confirmed",
+   "note": "",
+   "source_title": "European Commission, DG Trade: Protecting EU steelmaking",
+   "source_url": "https://policy.trade.ec.europa.eu/enforcement-and-protection/protecting-eu-steelmaking_en",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "us-301-forced-labor-coffee",
+   "name": "US tariffs by country of origin",
+   "short": "The July US tariffs",
+   "where": "United States",
+   "status": "In force",
+   "date": "2026-07-24",
+   "date_label": "New duties replaced the expired surcharge",
+   "what": "Most countries now pay 10% or 12.5%. Coffee codes appear on the exemption list, but the heading is unclear.",
+   "who": "US coffee importers, above all from Brazil and Vietnam.",
+   "opener": "Coffee has been under three tariff systems in a year. Which one your next container lands under changes your cost. Do you price that in?",
+   "commodities": [
+    "Coffee"
+   ],
+   "confidence": "Partly confirmed",
+   "note": "Confirm the coffee exemption with a customs broker before you use this line.",
+   "source_title": "Federal Register: Notice of Actions in Section 301 Investigations (forced labor), 91 FR 47318, July 28, 2026; CBP CSMS 69326983",
+   "source_url": "https://www.federalregister.gov/documents/2026/07/28/2026-15181/notice-of-actions-in-section-301-investigations-of-acts-policies-and-practices-of-various-economies",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "us-232-critical-minerals",
+   "name": "US critical minerals review",
+   "short": "The US critical minerals review",
+   "where": "United States",
+   "status": "Watch",
+   "date": "2026-07-13",
+   "date_label": "Progress report was due",
+   "what": "No tariff yet. Price floors or minimum import prices for lithium, cobalt and nickel are still possible.",
+   "who": "US and Canadian buyers of battery metals.",
+   "opener": "Minimum import prices for battery metals are still on the table in Washington. If one lands, do your supply contracts let you pass it on?",
+   "commodities": [
+    "Battery metals",
+    "Nickel"
+   ],
+   "confidence": "Not decided",
+   "note": "",
+   "source_title": "Federal Register, Proclamation 11001 of January 14, 2026",
+   "source_url": "https://www.federalregister.gov/documents/full_text/html/2026/01/20/2026-01045.html",
+   "checked": "2026-12-17"
+  }
+ ]
+}

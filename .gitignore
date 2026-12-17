@@ -1,0 +1,5 @@
+film/
+.DS_Store
+__pycache__/
+.claude/
+tests/parity.json

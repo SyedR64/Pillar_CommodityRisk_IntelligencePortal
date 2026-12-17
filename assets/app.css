@@ -1,0 +1,372 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Pillar GTM · the shell (app.css)
+   Page CSS for app.html only, loaded after assets/system.css. The portal is the
+   website: same surfaces, type, cards, KPI tiles, tables, buttons, chips, notes
+   and est. badges, and the same light/dark theme (UNIFIED.md §8).
+
+   This file holds LAYOUT and ALIASES only:
+     · console geometry (rail, view bar, content, inspector drawer, palette,
+       tour bar, toast, map frames, grids) built from --sys-* tokens;
+     · aliases for the old console class names, which stay on the same
+       elements as the system class (class="sys-card panel") so module CSS
+       hooks keep matching; old-name-only markup reads the same tokens.
+   No colour, radius, shadow or font of its own: every value is a --sys-* /
+   --co-* token or a color-mix of one. core.js helpers write the system
+   classes; modules/copy.js adds them to hand-written console markup.
+   Old → system class map: UNIFIED.md §8.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · legacy token aliases (module CSS and inline styles still read them) ── */
+:root,[data-sys-theme]{
+  --bg:var(--sys-bg); --bg-1:var(--sys-bg-2); --bg-2:var(--sys-bg-3);
+  --surface:var(--sys-surface); --surface-2:var(--sys-surface-2); --surface-3:var(--sys-bg-3);
+  --border:var(--sys-line); --border-2:var(--sys-line-2); --hair:var(--sys-line);
+  --text:var(--sys-ink); --text-2:var(--sys-ink-2); --muted:var(--sys-mute); --dim:var(--sys-mute-2); --ghost:var(--sys-mute-2);
+  --accent:var(--sys-info); --accent-2:var(--sys-info-ink); --brand:var(--sys-brand); --brand-2:var(--sys-orange);
+  --green:var(--sys-good); --amber:var(--sys-warn); --red:var(--sys-bad);
+  --purple:var(--co-sl); --cyan:var(--co-aa); --pink:var(--co-tr);
+  --c-pillar:var(--sys-brand); --c-aa:var(--co-aa); --c-ar:var(--co-ar); --c-tr:var(--co-tr); --c-sk:var(--co-sk); --c-sl:var(--co-sl);
+  --c-ma:var(--sys-warn); --c-pe:color-mix(in srgb,var(--co-sl) 72%,var(--sys-ink)); --c-fin:color-mix(in srgb,var(--sys-info) 72%,var(--sys-ink));
+  --font:var(--sys-font); --sans:var(--sys-font); --mono:var(--sys-mono);
+  --radius:var(--sys-r-sm); --radius-lg:var(--sys-r); --shadow:var(--sys-sh-3); --ease:var(--sys-ease);
+}
+/* console geometry */
+:root{--rail-w:272px; --insp-w:380px; --bar-h:56px; --pad:clamp(18px,2vw,24px)}   /* --pad = .sys-card padding */
+
+/* ── 2 · base inside the console (zero specificity: system and module CSS win) ── */
+html,body{height:100%;overflow:hidden}
+:where(#app,#palette,#tour) :where(*,*::before,*::after){box-sizing:border-box;margin:0;padding:0}
+:where(#app,#palette,#tour,.toast) a{color:var(--sys-ink);text-decoration:underline;text-decoration-color:var(--sys-line-2);text-underline-offset:3px}
+:where(#app,#palette,#tour) a:hover{text-decoration-color:currentColor}
+:where(#app,#palette,#tour) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* hand-written inputs read as .sys-input */
+:where(#app,#palette) :where(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select){min-height:36px;padding:0 14px;border:1px solid var(--sys-line-2);border-radius:var(--sys-r-pill);background:var(--sys-surface);color:var(--sys-ink);font:500 var(--sys-fs-sm)/1.2 var(--sys-font)}
+:where(#app,#palette) textarea{padding:10px 14px;border:1px solid var(--sys-line-2);border-radius:var(--sys-r-sm);background:var(--sys-surface);color:var(--sys-ink);font:400 var(--sys-fs-sm)/1.5 var(--sys-font)}
+:where(#app,#palette) :where(input,select,textarea):focus{outline:none;border-color:var(--sys-ink);box-shadow:var(--sys-ring)}
+:where(#app) :focus-visible{outline:2px solid var(--sys-focus);outline-offset:2px}
+/* focus inside clipped scrollers (rail, tables, view tabs, card lists) draws inside the element */
+:where(.rail-item,.view-tab,.tbl th,.tbl tbody tr,.card,.pal-item):focus-visible{outline:2px solid var(--sys-focus);outline-offset:-2px}
+:where(#app) ::-webkit-scrollbar{width:10px;height:10px}
+:where(#app) ::-webkit-scrollbar-thumb{background:var(--sys-line-2);border-radius:var(--sys-r-pill);border:2px solid var(--sys-bg)}
+:where(#app) ::-webkit-scrollbar-track{background:transparent}
+/* raw headings in module markup read the system scale */
+:where(#content) h1{font-size:var(--sys-fs-2xl);font-weight:800;line-height:1.06;letter-spacing:var(--sys-tr-head)}
+:where(#content,#inspector) h2{font-size:var(--sys-fs-xl);font-weight:700;line-height:var(--sys-lh-snug);letter-spacing:var(--sys-tr-title)}
+:where(#content,#inspector) h3{font-size:clamp(18px,1.6vw,20px);font-weight:700;line-height:1.3;letter-spacing:var(--sys-tr-title)}
+/* headings inherit their colour, so dark stages (the 3D theater) and dark bands keep light text */
+:where(#content){color:var(--sys-ink)}
+:where(#content,#inspector) h4{font:600 var(--sys-fs-2xs)/1.3 var(--sys-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sys-mute)}
+/* utilities (layout and token shorthands used by module markup) */
+.mono,.num{font-family:var(--sys-mono);font-variant-numeric:tabular-nums}
+.small{font-size:var(--sys-fs-xs)} .muted{color:var(--sys-mute)} .dim{color:var(--sys-mute-2)} .text-2{color:var(--sys-ink-2)} .strong{font-weight:600}
+.row{display:flex;align-items:center;gap:var(--sys-sp-2)} .col{display:flex;flex-direction:column;gap:var(--sys-sp-2)} .grow{flex:1;min-width:0} .wrap{flex-wrap:wrap}
+.gap-4{gap:var(--sys-sp-1)} .gap-12{gap:var(--sys-sp-3)} .gap-16{gap:var(--sys-sp-4)}
+.mt-8{margin-top:var(--sys-sp-2)} .mt-12{margin-top:var(--sys-gap)} .mt-16{margin-top:var(--sys-sp-5)} .mb-8{margin-bottom:var(--sys-sp-2)} .mb-12{margin-bottom:var(--sys-sp-3)}
+.right{text-align:right} .center{text-align:center} .nowrap{white-space:nowrap} .ellipsis{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hidden{display:none!important}
+
+/* ── 3 · console layout (under the shared .sys-top strip, system.css §7a) ──── */
+body[data-sys-layout="app"]>.sys-top{background:var(--sys-top-bg)}   /* the same top bar as every page */
+#app{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr) auto;height:100vh;width:100%;background:var(--sys-bg)}
+#main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#content{flex:1;min-height:0;overflow:auto;padding:var(--sys-sp-6) var(--sys-gut) var(--sys-sp-7);position:relative;background:var(--sys-bg)}
+#content.flush{padding:0;overflow:hidden}
+
+/* rail: a vertical sys-nav; module dots carry the company accents */
+#rail{display:flex;flex-direction:column;min-height:0;background:var(--sys-bg);border-right:1px solid var(--sys-line)}
+.rail-nav{flex:1;overflow-y:auto;padding:var(--sys-sp-3) var(--sys-sp-3) var(--sys-sp-4)}
+.rail-group+.rail-group{margin-top:var(--sys-sp-4)}
+/* a module that is off the menu, while it is open: a 15th item under a rule, with no heading of its own */
+.rail-group+.rail-group--open{margin-top:var(--sys-sp-2);padding-top:var(--sys-sp-2);border-top:1px solid var(--sys-line)}
+.rail-section{padding:var(--sys-sp-2) var(--sys-sp-3) var(--sys-sp-2)}
+.rail-item{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 var(--sys-sp-3);border-radius:var(--sys-r-pill);font:500 14px/1.2 var(--sys-font);letter-spacing:-.005em;color:var(--sys-ink-2);text-decoration:none;white-space:nowrap;transition:background var(--sys-t),color var(--sys-t)}
+:where(#app) a.rail-item{color:var(--sys-ink-2);text-decoration:none}
+.rail-item:hover{background:var(--sys-bg-3);color:var(--sys-ink)}
+.rail-item[aria-current]{background:var(--co-soft);color:var(--co-ink);font-weight:600}
+.rail-item .sys-dot{box-shadow:0 0 0 3px var(--co-soft)}
+/* menu foot, one line in the .sys-src face: the "All pages" link (firm levels only), then the author and month. The link
+   is a 32px-tall target; the line wraps only if the type falls back to a wider face */
+.rail-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--sys-sp-3);margin-top:0;padding:var(--sys-sp-1) var(--sys-sp-5);border-top:1px solid var(--sys-line);font-size:11px}
+.rail-foot a{display:inline-flex;align-items:center;min-height:32px;flex-shrink:0;font-weight:600;color:var(--sys-ink-2)}
+.rail-foot span{white-space:nowrap}
+.rail-foot a[hidden]{display:none}
+/* phone menu: one native picker in place of the list (shown at 900px and narrower, §9) */
+.rail-pick{display:none}
+
+/* view bar: the system sub-nav pattern (module title + view links + actions) */
+#topbar{display:flex;align-items:center;gap:var(--sys-sp-4);height:var(--bar-h);padding:0 var(--sys-gut);flex-shrink:0;background:var(--sys-top-bg);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--sys-line);position:relative;z-index:5}
+.view-tabs{flex:1;min-width:0}
+.view-tabs--one{visibility:hidden}
+/* closed section (<details>): .sys-fold and the module names that share its look live in assets/system.css (R7), so a
+   standalone page can use it too; this file adds only the spacing of the side panel's two folds (Details, Sources) */
+.insp-fold{margin-top:var(--sys-sp-5)}
+.insp-fold>summary{gap:var(--sys-sp-2);padding:var(--sys-sp-2) var(--sys-sp-3)}
+.insp-fold>.insp-sec{margin:0;padding:var(--sys-sp-3);border-top:1px solid var(--sys-line)}
+:where(#app) a.view-tab{text-decoration:none}
+.view-tab{gap:6px}
+.view-tab .n{height:18px;padding:0 5px;font-size:10px}
+/* the bar's controls: the as-of chip, "Sources" and "Method" (each only when the screen has one: assets/core.js
+   Drawers), then "Search" with its shortcut on wide screens, an icon at 1280px and narrower (§9) */
+.top-right{margin-left:auto;display:flex;align-items:center;gap:var(--sys-sp-2);flex-shrink:0}
+.top-right [hidden]{display:none!important}
+.asof-chip{white-space:nowrap}
+.drawer-btn{color:var(--sys-ink-2)}
+.drawer-btn[aria-expanded="true"]{background:var(--sys-bg-3);color:var(--sys-ink)}
+#drawer-hold{display:none}
+.drawer-item:first-child{margin-top:var(--sys-sp-3)}
+.search-btn{color:var(--sys-mute);font-weight:500}
+.search-btn:hover{color:var(--sys-ink)}
+.icon-btn{color:var(--sys-ink-2)}
+
+/* ── 4 · view scaffolding: page head, grids ──────────────────────────────── */
+/* the hero order of every page: title, lead, status chips, then the action row */
+/* one screen heading for every screen (home and Connections included): card-title size, never a hero */
+:where(#content) h1,#content h1.sys-h1{font-size:var(--sys-fs-xl);line-height:1.15;letter-spacing:var(--sys-tr-title)}
+.page-head{display:flex;flex-direction:column;align-items:flex-start;margin-bottom:var(--sys-sp-6)}
+.page-head-copy,.page-head>div{min-width:0;max-width:100%}
+.page-head .sub{max-width:80ch}
+.page-head .chips{margin-top:var(--sys-sp-4)}
+.page-head .actions{margin-top:var(--sys-sp-5)}
+.grid{display:grid;gap:var(--sys-gap)}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))} .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))} .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))} .grid-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.grid-main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)} .grid-side{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.span-2{grid-column:span 2} .span-3{grid-column:span 3} .span-4{grid-column:span 4}
+.grid>*{min-width:0}
+@media (max-width:1180px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-6{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-main,.grid-side{grid-template-columns:minmax(0,1fr)}}
+
+/* ── 5 · component aliases ───────────────────────────────────────────────── */
+/* panel = .sys-card: head / body / .sys-src foot, each padded with the card's own padding so a flush body (table, map) bleeds to the edge */
+.panel{padding:0;gap:0;overflow:hidden}
+.panel-head{display:flex;align-items:flex-start;gap:var(--sys-sp-3);padding:var(--pad) var(--pad) 0}
+.panel-title{min-width:0;flex:1}
+.panel-head .sub{margin-top:4px;font-size:var(--sys-fs-sm);color:var(--sys-mute)}
+.panel-head .actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:var(--sys-sp-2);align-items:center;justify-content:flex-end}
+.panel-head h3:not(.sys-card-title){font-size:clamp(18px,1.6vw,20px);font-weight:700;line-height:1.3;letter-spacing:var(--sys-tr-title)}
+.panel-body{padding:var(--sys-sp-4) var(--pad) var(--pad);min-width:0}
+.panel-body.flush{padding:var(--sys-sp-4) 0 0}
+.panel>.panel-body:first-child.flush{padding-top:0}
+.panel-body.scroll{overflow:auto;max-height:560px}
+.panel-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sys-sp-3);margin:0;padding:var(--sys-sp-3) var(--pad);border-top:1px dashed var(--sys-line-2)}
+.panel-foot .src{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap}
+.panel-foot:not(.sys-src){font:500 var(--sys-fs-xs)/1.55 var(--sys-mono);color:var(--sys-mute)}
+.panel-foot a{color:inherit}
+.panel-foot:empty{display:none}   /* its source line moved to the Sources drawer */
+/* tables, maps and charts that fill a flush body lose their own frame: the card is the frame */
+.panel-body.flush>:is(.sys-table-wrap,.tbl-wrap),.panel-body.flush>*>:is(.sys-table-wrap,.tbl-wrap){border:0;border-top:1px solid var(--sys-line);border-radius:0;box-shadow:none}
+.panel-body.flush>:first-child:is(.sys-table-wrap,.tbl-wrap){border-top:0}
+.panel-body.flush .tbl-foot{padding:var(--sys-sp-3) var(--pad)}
+.panel-body.flush>.map,.panel-body.flush>*>.map{border:0;border-radius:0}
+.panel-body .sys-table-wrap,.panel-body .tbl-wrap{box-shadow:none}
+
+/* KPI = .sys-kpi in a .sys-kpis strip (label · value · sub · est.) */
+.kpis{margin-top:0}
+.kpis:not(.sys-kpis){display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--sys-gap)}
+.kpi{position:relative;min-width:0}
+.kpi .sys-kpi-label>.sys-dot,.kpi .label>.sys-dot{width:7px;height:7px;margin-right:7px;vertical-align:1px}
+.kpi>.label:not(.sys-kpi-label){font:600 var(--sys-fs-2xs)/1.3 var(--sys-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sys-mute)}
+.kpi>.value:not(.sys-kpi-value){display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;font:600 clamp(24px,2.6vw,34px)/1.05 var(--sys-mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--sys-ink)}
+.kpi>.value:not(.sys-kpi-value) small{font-size:.5em;letter-spacing:0;color:var(--sys-mute);font-weight:500}
+.kpi>.sub:not(.sys-kpi-sub){font-size:13px;line-height:1.45;color:var(--sys-mute)}
+.kpi .delta:not(.sys-delta){font:600 12px/1 var(--sys-mono);letter-spacing:0}
+.delta.up{color:var(--sys-good)} .delta.down{color:var(--sys-bad)} .delta.flat{color:var(--sys-mute)}
+.kpi .spark{position:absolute;right:16px;bottom:14px;opacity:.9}
+.panel-body>.sys-kpis:only-child{box-shadow:none}
+
+/* chips = .sys-chip; an accent chip is .sys-chip--soft tinted by --co (Fmt.chip). Hand-written .chip with --cc reads the same tint. */
+.sys-table .sys-chip,.tbl .chip{min-height:26px;padding:3px 10px;font-size:var(--sys-fs-xs);line-height:1.3}
+.sys-chip::before,.chip::before{flex-shrink:0}
+.sys-table th .sys-est,.tbl th .sys-est,.sys-kpi-label .sys-est,.kpi .label .sys-est,.sys-card-label .sys-est,.sys-field-label .sys-est{text-transform:none;letter-spacing:.03em}
+.chip[style*="--cc"]:not(.sys-chip--soft),.chip:is(.tier-1,.tier-2,.tier-3,.tier-4,.sev-extreme,.sev-severe,.sev-moderate,.sev-minor,.sev-unknown){border-color:transparent;background:color-mix(in srgb,var(--cc) 12%,transparent);color:color-mix(in srgb,var(--cc) 45%,var(--sys-ink));font-weight:600}
+[data-sys-theme="dark"] :is(.chip[style*="--cc"]:not(.sys-chip--soft),.chip:is(.tier-1,.tier-2,.tier-3,.tier-4,.sev-extreme,.sev-severe,.sev-moderate,.sev-minor,.sev-unknown)){color:color-mix(in srgb,var(--cc) 80%,var(--sys-ink))}
+.chip.solid{border-color:transparent;background:var(--cc,var(--co));color:var(--sys-on-accent)}
+.chip .cdot{width:6px;height:6px;border-radius:50%;background:var(--cc,currentColor)}
+.tier-1,.t1{--cc:var(--sys-good)} .tier-2,.t2{--cc:var(--sys-info)} .tier-3,.t3{--cc:var(--sys-warn)} .tier-4,.t4{--cc:var(--sys-mute-2)}
+.sev-extreme{--cc:var(--sys-bad)} .sev-severe{--cc:var(--sys-orange)} .sev-moderate{--cc:var(--sys-warn)} .sev-minor{--cc:var(--sys-info)} .sev-unknown{--cc:var(--sys-mute)}
+.score{display:inline-flex;align-items:center;gap:6px;font:500 var(--sys-fs-xs) var(--sys-mono);font-variant-numeric:tabular-nums}
+.score .bar{width:56px;height:6px;background:var(--sys-bg-3);border-radius:var(--sys-r-pill);overflow:hidden}
+.score .bar i{display:block;height:100%;background:var(--sc,var(--sys-info));border-radius:var(--sys-r-pill)}
+
+/* buttons = .sys-btn (copy.js adds it to hand-written .btn); toggles are pressed buttons or chips */
+.btn.active:not([aria-pressed="false"]),.sys-btn.active{background:var(--sys-ink);border-color:var(--sys-ink);color:var(--sys-on-ink)}
+/* segmented choice = .sys-chips of .sys-chip buttons; the pressed chip is ink-filled (system.css) */
+.seg{display:inline-flex;flex-wrap:wrap;gap:var(--sys-sp-2)}
+.seg>button:not(.sys-chip){display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:var(--sys-r-pill);border:1px solid var(--sys-line-2);background:var(--sys-surface);font:500 13px/1.2 var(--sys-font);color:var(--sys-ink-2)}
+.seg>button:not(.sys-chip):hover{border-color:var(--sys-ink);color:var(--sys-ink)}
+.seg>button:not(.sys-chip).active{background:var(--sys-ink);border-color:var(--sys-ink);color:var(--sys-on-ink)}
+.sys-chip.active:not([aria-pressed]){background:var(--sys-ink);border-color:var(--sys-ink);color:var(--sys-on-ink)}
+
+/* filter bar = .sys-filters with .sys-field / .sys-input */
+.filters{margin-bottom:var(--sys-sp-4)}
+.filters:not(.sys-filters){display:flex;flex-wrap:wrap;align-items:center;gap:var(--sys-sp-2) var(--sys-sp-3)}
+.filters .f:not(.sys-field){display:inline-flex;align-items:center;gap:var(--sys-sp-2);font:600 var(--sys-fs-2xs)/1.2 var(--sys-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sys-mute)}
+.filters .count{margin:0 0 0 auto}
+
+/* tables = .sys-table in a .sys-table-wrap scroller; cells stay on one line unless the column wraps */
+.tbl-wrap{min-width:0;max-width:100%}
+.tbl th{cursor:pointer;user-select:none;z-index:1}
+.tbl th.sorted{color:var(--sys-ink)}
+.tbl th .arr{font-size:9px;margin-left:5px;color:var(--sys-brand)}
+.tbl td{vertical-align:middle;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl td.wrap{white-space:normal} .tbl td.wrap .chip{white-space:normal}
+.tbl td.num,.tbl th.num{text-align:right;font-family:var(--sys-mono);font-variant-numeric:tabular-nums}
+.tbl tbody tr[tabindex]{cursor:pointer}
+.tbl tbody tr.selected td{background:var(--co-soft)}
+.tbl tbody tr[tabindex]:focus-visible td{background:var(--sys-surface-2)}
+.tbl .empty{padding:var(--sys-sp-6)}
+.tbl-foot{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sys-sp-3);padding:var(--sys-sp-3) 2px 0}
+.tbl-foot .sys-src{margin:0}
+.tbl-foot .pages{margin-left:auto;display:flex;gap:var(--sys-sp-1);align-items:center}
+.tbl-foot .pages .sys-btn--sm{min-width:36px;padding:0 10px}
+.heat td{text-align:center;font-family:var(--sys-mono);font-size:var(--sys-fs-xs);padding:8px 6px}
+
+/* notes = .sys-note (block flow: notes carry inline rich text) */
+.note{display:block}
+.note:not(.sys-note){--n:var(--sys-info);padding:14px 16px;border:1px solid var(--sys-line);border-left:3px solid var(--n);border-radius:var(--sys-r-sm);background:color-mix(in srgb,var(--n) 6%,var(--sys-surface));font-size:14px;line-height:1.55;color:var(--sys-ink-2)}
+.note:not(.sys-note).warn{--n:var(--sys-warn)} .note:not(.sys-note).good{--n:var(--sys-good)} .note:not(.sys-note).bad{--n:var(--sys-bad)} .note:not(.sys-note).brand{--n:var(--co)}
+.note b{color:var(--sys-ink)}
+.src-line{font:500 var(--sys-fs-xs)/1.55 var(--sys-mono);color:var(--sys-mute)}
+.src-line a{color:inherit}
+
+/* card lists = .sys-grid of .sys-card (accent bar from data-co) */
+.cards{--sys-gap:var(--sys-sp-3)}
+.card{cursor:pointer;padding:var(--sys-sp-4);gap:6px}
+.card .t{display:flex;gap:var(--sys-sp-2);align-items:baseline;font-size:var(--sys-fs-base);line-height:1.35}
+.card .t .rk{margin-left:auto;font-size:var(--sys-fs-xs);color:var(--sys-mute);font-weight:500}
+.card .s{font-size:var(--sys-fs-sm);color:var(--sys-mute)}
+.card .m{gap:6px}
+.card .m .sys-chip{min-height:26px;padding:0 10px}
+.card.selected{border-color:var(--co);box-shadow:0 0 0 1px var(--co),var(--sys-sh-2)}
+
+/* maps (Leaflet tiles follow the theme: core.js Maps.retheme) */
+.map{position:relative;width:100%;height:100%;min-height:380px;overflow:hidden;background:var(--sys-bg-2);border:1px solid var(--sys-line);border-radius:var(--sys-r)}
+.map.tall{min-height:560px} .map.fill{border-radius:0;border:0}
+.leaflet-container{background:var(--sys-bg-2);font-family:var(--sys-font)}
+body .maplibregl-map{font-family:var(--sys-font)}   /* 3D theater basemap attribution: the site type, not the library default */
+.leaflet-bar{border:1px solid var(--sys-line-2)!important;border-radius:var(--sys-r-sm)!important;box-shadow:var(--sys-sh-1)!important;overflow:hidden}
+.leaflet-control-zoom a{background:var(--sys-surface)!important;color:var(--sys-ink)!important;border-color:var(--sys-line)!important}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--sys-bg) 80%,transparent)!important;color:var(--sys-mute)!important;font-size:10px!important}
+.leaflet-control-attribution a{color:var(--sys-ink-2)!important}
+.leaflet-popup-content-wrapper{background:var(--sys-surface);color:var(--sys-ink);border:1px solid var(--sys-line);border-radius:var(--sys-r-sm);box-shadow:var(--sys-sh-2);font:400 var(--sys-fs-sm)/1.5 var(--sys-font)}
+.leaflet-popup-tip{background:var(--sys-surface)} .leaflet-popup-content{margin:12px 14px;line-height:1.5}
+.leaflet-tooltip{background:var(--sys-surface);color:var(--sys-ink);border:1px solid var(--sys-line-2);border-radius:var(--sys-r-xs);box-shadow:var(--sys-sh-1);font:500 var(--sys-fs-xs)/1.4 var(--sys-font)}
+.map-legend,.map-overlay{background:color-mix(in srgb,var(--sys-surface) 94%,transparent);border:1px solid var(--sys-line);border-radius:var(--sys-r-sm);box-shadow:var(--sys-sh-1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--sys-ink-2)}
+.map-legend{position:absolute;right:10px;bottom:24px;z-index:800;padding:10px 12px;font-size:var(--sys-fs-xs);min-width:150px}
+.map-legend .t{font:600 var(--sys-fs-2xs)/1.2 var(--sys-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sys-mute);margin-bottom:6px}
+.map-legend .li{display:flex;align-items:center;gap:7px;margin:3px 0} .map-legend .sw{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.map-overlay{position:absolute;left:52px;top:10px;z-index:800;width:max-content;max-width:360px;padding:10px 12px;font-size:var(--sys-fs-xs)}
+.split{display:grid;grid-template-columns:minmax(360px,460px) minmax(0,1fr);height:100%;min-height:0}
+.split>.side{overflow:auto;border-right:1px solid var(--sys-line);padding:var(--sys-sp-5);background:var(--sys-bg)}
+.split>.mapside{position:relative;min-height:0}
+@media (max-width:1100px){.split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 44vh}.split>.side{border-right:0;border-bottom:1px solid var(--sys-line)}}
+
+/* charts (inline SVG) read the same tokens */
+.chart{width:100%;display:block}
+.chart text{font-family:var(--sys-font);fill:var(--sys-mute);font-size:10px}
+.chart .tick line{stroke:var(--sys-line)} .chart .axis{stroke:var(--sys-line-2)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:var(--sys-fs-xs);color:var(--sys-mute)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.timeline{position:relative;padding-left:18px}
+.timeline::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:1px;background:var(--sys-line-2)}
+.tl-item{position:relative;padding:4px 0 12px}
+.tl-item::before{content:"";position:absolute;left:-16px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--cc,var(--co));box-shadow:0 0 0 3px var(--sys-surface)}
+.tl-item .d{font:500 var(--sys-fs-xs)/1.4 var(--sys-mono);color:var(--sys-mute)}
+.tl-item .e{font-size:var(--sys-fs-sm);color:var(--sys-ink-2)}
+.prose{max-width:76ch;line-height:1.6;color:var(--sys-ink-2)}
+.prose p{margin:6px 0} .prose li{margin:4px 0 4px 18px}
+ul.sys-card-list.prose li{margin:0}
+.ticker{display:flex;gap:18px;overflow:hidden;white-space:nowrap;font-size:var(--sys-fs-xs)} .ticker .it{display:inline-flex;gap:6px;align-items:center}
+kbd.k{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--sys-r-xs);background:var(--sys-bg-3);color:var(--sys-mute);font:500 11px/1 var(--sys-mono)}
+.empty{padding:var(--sys-sp-6);text-align:center;color:var(--sys-mute);font-size:var(--sys-fs-sm)}
+.loading{display:flex;align-items:center;gap:10px;padding:var(--sys-sp-5);color:var(--sys-mute);font-size:var(--sys-fs-sm)}
+.spinner{width:16px;height:16px;border:2px solid var(--sys-line-2);border-top-color:var(--sys-brand);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── 6 · inspector: a .sys-card drawer on the right ────────────────────────── */
+#inspector{width:0;min-width:0;margin:0;padding:0;gap:0;overflow:hidden;border-width:0;box-shadow:none;transition:width .22s var(--sys-ease),margin .22s var(--sys-ease)}
+#inspector.open{width:var(--insp-w);margin:var(--sys-sp-3) var(--sys-sp-3) var(--sys-sp-3) 0;border-width:1px;box-shadow:var(--sys-sh-2)}
+#inspector[data-co]::before{z-index:1}
+.insp-head{display:flex;gap:var(--sys-sp-3);align-items:flex-start;padding:var(--pad) var(--sys-sp-4) var(--sys-sp-4) var(--pad);border-bottom:1px solid var(--sys-line)}
+.insp-head .sub{margin-top:6px}
+.insp-head .sys-card-title{overflow-wrap:anywhere}
+.insp-body{flex:1;overflow:auto;padding:var(--sys-sp-2) var(--pad) var(--sys-sp-6);font-size:var(--sys-fs-sm);color:var(--sys-ink-2)}
+.insp-sec{margin-top:var(--sys-sp-5)}
+.insp-sec>h4{margin-bottom:var(--sys-sp-2)}
+.insp-sec .sys-kpis{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.kv{display:grid;grid-template-columns:minmax(96px,128px) minmax(0,1fr);gap:8px 14px;font-size:var(--sys-fs-sm);line-height:1.45}
+.kv dt{color:var(--sys-mute)} .kv dd{color:var(--sys-ink);overflow-wrap:anywhere}
+.kv dd .sys-chips{gap:6px} .kv dd .sys-chip{min-height:26px;padding:0 10px}
+.insp-actions{display:flex;flex-wrap:wrap;gap:var(--sys-sp-2);padding:var(--sys-sp-4) var(--pad);border-top:1px dashed var(--sys-line-2)}
+
+/* ── 7 · search palette (⌘K), tour bar, toast ─────────────────────────────── */
+#palette{position:fixed;inset:0;z-index:2000;display:flex;align-items:flex-start;justify-content:center;padding:12vh var(--sys-gut) 0;background:color-mix(in srgb,var(--sys-ink) 28%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.pal{width:680px;max-width:100%;padding:0;gap:0;overflow:hidden;box-shadow:var(--sys-sh-3)}
+.pal-in{display:flex;align-items:center;gap:var(--sys-sp-3);padding:0 var(--sys-sp-5);border-bottom:1px solid var(--sys-line);color:var(--sys-mute)}
+.pal-in svg{width:18px;height:18px;flex-shrink:0}
+.pal .pal-input{flex:1;min-width:0;min-height:60px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;font:500 17px/1.2 var(--sys-font);color:var(--sys-ink)}
+.pal .pal-input:focus{box-shadow:none;outline:none}
+.pal-in:focus-within{box-shadow:inset 0 -2px 0 var(--sys-focus)}
+.pal-list{max-height:52vh;overflow:auto;padding:var(--sys-sp-2)}
+.pal-item{display:flex;align-items:center;gap:var(--sys-sp-3);min-height:44px;padding:0 var(--sys-sp-3);border-radius:var(--sys-r-sm);cursor:pointer;font-size:var(--sys-fs-sm);color:var(--sys-ink)}
+.pal-item:hover,.pal-item.active{background:var(--sys-bg-3)}
+.pal-item .k{min-width:96px;flex-shrink:0}
+.pal-item .k .sys-dot{width:7px;height:7px}
+.pal-item .s{margin-left:auto;color:var(--sys-mute);font-size:var(--sys-fs-xs)}
+#tour{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:1500;width:min(880px,calc(100vw - 2 * var(--sys-gut)));box-shadow:var(--sys-sh-3)}
+#tour .cap{font-size:var(--sys-fs-base);line-height:1.55;color:var(--sys-ink)}
+#tour .meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sys-sp-2) var(--sys-sp-3)}
+#tour .meta .sys-src{margin:0}
+#tour .prog{flex:1;min-width:80px;height:3px;background:var(--sys-bg-3);border-radius:var(--sys-r-pill);overflow:hidden}
+#tour .prog i{display:block;height:100%;background:var(--sys-grad);transition:width .3s linear}
+.toast{position:fixed;right:var(--sys-gut);bottom:var(--launch-clear,24px);z-index:3000;max-width:min(420px,calc(100vw - 2 * var(--sys-gut)));box-shadow:var(--sys-sh-2)}
+
+/* ── 8 · print ───────────────────────────────────────────────────────────── */
+@media print{#rail,#topbar,#inspector,#tour,.filters .sys-btn{display:none!important}#app{display:block}#content{overflow:visible;height:auto}}
+
+/* ── 9 · responsive ──────────────────────────────────────────────────────── */
+/* short windows: the menu tightens so every item, and a 15th while a module off the menu is open, shows without scrolling
+   (820px covers a 1280x800 laptop; 780px covers 768px- and 720px-tall screens) */
+@media (max-height:820px){.rail-nav{padding-bottom:var(--sys-sp-3)}.rail-group+.rail-group{margin-top:var(--sys-sp-3)}.rail-group+.rail-group--open{margin-top:var(--sys-sp-2)}}
+@media (max-height:780px){.rail-nav{padding-top:var(--sys-sp-2);padding-bottom:var(--sys-sp-2)}.rail-group+.rail-group{margin-top:var(--sys-sp-2)}.rail-section{padding-top:var(--sys-sp-1);padding-bottom:var(--sys-sp-1)}.rail-item{min-height:34px}.rail-group+.rail-group--open{margin-top:var(--sys-sp-1);padding-top:var(--sys-sp-1)}}
+@media (max-width:1280px){.search-btn{width:36px;min-width:36px;padding:0;justify-content:center}.search-btn .search-label,.search-btn .sys-kbd{display:none}}
+/* the narrowest phones: the controls wrap onto a second line, right-aligned, instead of running past the edge */
+@media (max-width:400px){.top-right{flex-wrap:wrap;justify-content:flex-end;flex-shrink:1;min-width:0;row-gap:var(--sys-sp-2)}}
+/* tablet and phone: the rail becomes one native picker, the view bar is one row of tabs, the inspector slides over */
+@media (max-width:900px){
+  #app{display:flex;flex-direction:column;min-height:0}
+  #rail{flex-shrink:0;min-height:0;border-right:0;border-bottom:1px solid var(--sys-line)}
+  .rail-nav,.rail-foot{display:none}
+  .rail-pick{display:block;padding:var(--sys-sp-2) var(--sys-gut)}
+  /* 16px type: a phone browser zooms the page when a control with smaller type takes focus */
+  #rail-pick{display:block;width:100%;min-height:44px;font-size:16px;font-weight:600}
+  #main{flex:1 1 0;min-height:0}
+  /* one row under the picker: the tabs, then the controls; when Sources, Method and the as-of chip do not fit beside
+     the tabs, the controls take a second row, right-aligned */
+  #topbar{height:auto;padding:var(--sys-sp-2) var(--sys-gut);gap:var(--sys-sp-2);flex-wrap:wrap}
+  .view-tabs{flex:1 1 180px;margin-left:calc(-1 * var(--sys-gut));padding-left:var(--sys-gut)}
+  .view-tabs--one{flex-basis:0}
+  #inspector.open{position:fixed;right:var(--sys-sp-2);top:var(--sys-sp-2);bottom:var(--sys-sp-2);z-index:1200;margin:0;width:min(calc(100vw - 16px),var(--insp-w));box-shadow:var(--sys-sh-3)}
+  #content{padding:var(--sys-sp-5) var(--sys-gut) var(--sys-sp-6)}
+  .page-head h1,.page-head .sub{overflow-wrap:anywhere}
+  .grid-2,.grid-3,.grid-4,.grid-6{grid-template-columns:minmax(0,1fr)}
+  .span-2,.span-3,.span-4{grid-column:auto}
+  .filters input[type=search]{min-width:0;flex:1 1 160px}
+  .filters .f{max-width:100%;min-width:0;flex-wrap:wrap}
+  .filters select{max-width:100%;min-width:0}
+  .seg{max-width:100%}
+  :has(>.seg){min-width:0;max-width:100%}
+  .chip{max-width:100%;white-space:normal;padding-top:4px;padding-bottom:4px}
+  #content table.mini{display:block;max-width:100%;overflow-x:auto}
+  .panel-head{flex-wrap:wrap}
+  .panel-head .actions{margin-left:0;justify-content:flex-start}
+}
+@media (max-width:560px){
+  /* phone: the tabs take the whole first row (with the fade at its edge as the scroll cue); Sources, Method and Search
+     take the row under it, right-aligned. A module with one screen draws no tabs, so its controls keep the first row */
+  .view-tabs{flex-basis:100%}
+  .view-tabs--one{flex-basis:0}
+  .kpis:not(.sys-kpis){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page-head .actions .sys-btn{flex:1 1 auto}
+  .kv{grid-template-columns:minmax(0,1fr);gap:2px}
+  .kv dd{margin-bottom:8px}
+  #tour{bottom:var(--launch-clear,16px)}
+}

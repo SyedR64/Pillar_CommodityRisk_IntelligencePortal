@@ -1,0 +1,602 @@
+{
+ "generated": "2026-12-17",
+ "countries": [
+  {
+   "country": "Japan",
+   "iso2": "JP",
+   "customs_names_importers": "unverified",
+   "official_evidence": "Japan Customs states trade statistics are compiled under Customs Act Art.102 and published as commodity (HS) tables; Customs page says nothing about importer names. MOF 2023 working-group report describes 非公表化 (withholding quantity/value when 1-2 traders) to protect traders' commercial secrets. No explicit 'names not published' sentence found. Leaning no.",
+   "official_evidence_url": "https://www.customs.go.jp/toukei/sankou/howto/gaiyou.htm",
+   "commercial_vendors": [
+    {
+     "name": "Descartes Datamyne",
+     "url": "https://www.datamyne.com/country",
+     "coverage": "Japan listed on country page; data type (import vs export, source) not stated"
+    },
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Japan listed; direction not stated"
+    },
+    {
+     "name": "Tendata (claims Japan export data with buyer names; provenance unverified)",
+     "url": "https://www.tendata.com/data/japan_export_data.html",
+     "coverage": "Claims named buyers/suppliers; unverified"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "RMI Public List / smelter-refiner lists (global, filter by country)",
+    "url": "https://www.responsiblemineralsinitiative.org/facilities-lists/public-list/",
+    "format": "HTML pages plus PDF (media/docs/RMI_Public_List.pdf, 92 KB, downloaded keyless); processor lists for copper, nickel, zinc, lithium, cobalt, silver, gold, tin",
+    "what_it_names": "smelters and refiners (large concentrate, scrap and bullion importers) with facility country",
+    "limits": "Producers not all importers; no shipment volumes; scrap traders, coffee and brokers absent"
+   },
+   "how_to_work_it": "Treat Japan as no customs source. Build target list from RMI smelter/refiner lists and LME-brand producers, then enrich via Japanese corporate databases. Vendor Japan 'import' data is unverified; test sample before buying."
+  },
+  {
+   "country": "Singapore",
+   "iso2": "SG",
+   "customs_names_importers": "no",
+   "official_evidence": "MTI FAQ on Regulation of Imports and Exports Act: published trade statistics are published in a form that does not identify individual traders, via aggregation and suppression. Source read through search excerpt only; the PDF URL now redirects to a 404, so wording not re-read.",
+   "official_evidence_url": "https://www.mti.gov.sg/-/media/MTI/Legislation/Public-Consultations/Public-Consultation-on-Proposed-Amendments-to-the-Regulation-of-Imports-and-Exports-Act/faqs.pdf",
+   "commercial_vendors": [
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Singapore listed; direction not stated"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "ACRA Information on Corporate Entities (data.gov.sg), filter by SSIC",
+    "url": "https://data.gov.sg/collections/2/view",
+    "format": "CSV; 27 datasets split by first letter A-Z plus Others; datastore_search API keyless but rate limited (HTTP 429 after rapid calls)",
+    "what_it_names": "All registered entities: uen, entity_name, status, address, postal_code, primary and secondary SSIC code, registration date",
+    "limits": "Registered traders not importers; no volumes; SSIC may be primary or secondary; includes struck-off entities (filter entity_status_description Live)"
+   },
+   "how_to_work_it": "Query each letter dataset with filters on primary_ssic_code 46620, 46651, 46659, 46223 and again on secondary_ssic_code; keep Live status; dedupe by uen. Then enrich with buyer-side signals."
+  },
+  {
+   "country": "South Korea",
+   "iso2": "KR",
+   "customs_names_importers": "unverified",
+   "official_evidence": "No Korea Customs Service statement found on importer-name confidentiality. CEIC republishes KCS data at country/HS level only.",
+   "official_evidence_url": "https://www.ceicdata.com/en/korea/trade-statistics-import-value-by-country",
+   "commercial_vendors": [
+    {
+     "name": "Descartes Datamyne",
+     "url": "https://www.datamyne.com/country",
+     "coverage": "Korea listed; data type not stated"
+    },
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "South Korea listed"
+    },
+    {
+     "name": "Tendata",
+     "url": "https://www.tendata.com/data/south_korea_importers.html",
+     "coverage": "Claims >1M Korean importers; provenance unverified"
+    },
+    {
+     "name": "ExportGenius",
+     "url": "https://www.exportgenius.in/export-import-trade-data/south-korea-import",
+     "coverage": "Shows named top importers, rest paywalled"
+    },
+    {
+     "name": "Volza (export side seen)",
+     "url": "https://www.volza.com/global-trade-data/south-korea-export-trade-data/",
+     "coverage": "Export page only; import unverified"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "RMI Public List / smelter-refiner lists (global, filter by country)",
+    "url": "https://www.responsiblemineralsinitiative.org/facilities-lists/public-list/",
+    "format": "HTML pages plus PDF (media/docs/RMI_Public_List.pdf, 92 KB, downloaded keyless); processor lists for copper, nickel, zinc, lithium, cobalt, silver, gold, tin",
+    "what_it_names": "smelters and refiners (large concentrate, scrap and bullion importers) with facility country",
+    "limits": "Producers not all importers; no shipment volumes; scrap traders, coffee and brokers absent"
+   },
+   "how_to_work_it": "Verify with KCS in Korean before relying on vendors. Free path: RMI smelter list plus KITA member directory (unverified, not tested)."
+  },
+  {
+   "country": "India",
+   "iso2": "IN",
+   "customs_names_importers": "unverified",
+   "official_evidence": "No official statement found. DGFT IEC lookup requires the full IEC and first letters of the name per earlier mirror text (unverified); no bulk IEC list or public bill-of-entry file found.",
+   "official_evidence_url": "https://www.dgft.gov.in/CP/iec-profile-management",
+   "commercial_vendors": [
+    {
+     "name": "Panjiva (S&P Global)",
+     "url": "https://www.spglobal.com/marketintelligence/en/solutions/panjiva-supply-chain-intelligence",
+     "coverage": "India listed in S&P material; Panjiva says all transport modes for some countries such as India"
+    },
+    {
+     "name": "ImportGenius",
+     "url": "https://support.importgenius.com/portal/en/kb/articles/what-countries-trade-data-is-available-on-importgenius",
+     "coverage": "India listed (data type not stated)"
+    },
+    {
+     "name": "Descartes Datamyne",
+     "url": "https://www.datamyne.com/country",
+     "coverage": "India listed"
+    },
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "India listed"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "RMI Public List / smelter-refiner lists (global, filter by country)",
+    "url": "https://www.responsiblemineralsinitiative.org/facilities-lists/public-list/",
+    "format": "HTML pages plus PDF (media/docs/RMI_Public_List.pdf, 92 KB, downloaded keyless); processor lists for copper, nickel, zinc, lithium, cobalt, silver, gold, tin",
+    "what_it_names": "smelters and refiners (large concentrate, scrap and bullion importers) with facility country",
+    "limits": "Producers not all importers; no shipment volumes; scrap traders, coffee and brokers absent"
+   },
+   "how_to_work_it": "India is the best non-US commercial source (Panjiva, ImportGenius). Get a sample for HS 7404, 7602, 0901 and confirm importer-name field before buying."
+  },
+  {
+   "country": "Vietnam",
+   "iso2": "VN",
+   "customs_names_importers": "unverified",
+   "official_evidence": "No customs statement found.",
+   "official_evidence_url": "https://www.customs.gov.vn/",
+   "commercial_vendors": [
+    {
+     "name": "Panjiva / S&P GTIS",
+     "url": "https://www.spglobal.com/en/enterprise/btp/gtis.html",
+     "coverage": "Vietnam listed in S&P transactional data (page returned 403 to my fetch; seen via search summary)"
+    },
+    {
+     "name": "ImportGenius",
+     "url": "https://support.importgenius.com/portal/en/kb/articles/what-countries-trade-data-is-available-on-importgenius",
+     "coverage": "Vietnam listed"
+    },
+    {
+     "name": "Descartes Datamyne",
+     "url": "https://www.datamyne.com/country",
+     "coverage": "Vietnam listed"
+    },
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Vietnam listed"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "National Business Registration Portal (candidate, not tested for bulk)",
+    "url": "https://dangkykinhdoanh.gov.vn/",
+    "format": "Web search; bulk unverified",
+    "what_it_names": "Registered enterprises (unverified fields)",
+    "limits": "Unverified"
+   },
+   "how_to_work_it": "Buy via Panjiva or ImportGenius. Registry is lookup only; no tested bulk file."
+  },
+  {
+   "country": "Indonesia",
+   "iso2": "ID",
+   "customs_names_importers": "unverified",
+   "official_evidence": "No customs statement found.",
+   "official_evidence_url": "https://www.beacukai.go.id/",
+   "commercial_vendors": [
+    {
+     "name": "Panjiva / S&P GTIS",
+     "url": "https://www.spglobal.com/en/enterprise/btp/gtis.html",
+     "coverage": "Page said Indonesia launching June 2026; launch not confirmed"
+    },
+    {
+     "name": "Descartes Datamyne",
+     "url": "https://www.datamyne.com/country",
+     "coverage": "Indonesia listed"
+    },
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Indonesia listed"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "RMI Public List / smelter-refiner lists (global, filter by country)",
+    "url": "https://www.responsiblemineralsinitiative.org/facilities-lists/public-list/",
+    "format": "HTML pages plus PDF (media/docs/RMI_Public_List.pdf, 92 KB, downloaded keyless); processor lists for copper, nickel, zinc, lithium, cobalt, silver, gold, tin",
+    "what_it_names": "smelters and refiners (large concentrate, scrap and bullion importers) with facility country",
+    "limits": "Producers not all importers; no shipment volumes; scrap traders, coffee and brokers absent"
+   },
+   "how_to_work_it": "Confirm Panjiva Indonesia went live. Otherwise use RMI nickel and tin lists; Indonesian smelters are named there."
+  },
+  {
+   "country": "Malaysia",
+   "iso2": "MY",
+   "customs_names_importers": "unverified",
+   "official_evidence": "No customs statement found.",
+   "official_evidence_url": "https://www.customs.gov.my/",
+   "commercial_vendors": [
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Malaysia listed; not on Datamyne country page"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "MATRADE (candidate, not tested)",
+    "url": "https://www.matrade.gov.my/en/",
+    "format": "Unverified",
+    "what_it_names": "Exporters directory (unverified)",
+    "limits": "Export-side; unverified"
+   },
+   "how_to_work_it": "Weak coverage: one reseller. Use RMI tin and copper lists for smelters; test the reseller sample."
+  },
+  {
+   "country": "Thailand",
+   "iso2": "TH",
+   "customs_names_importers": "unverified",
+   "official_evidence": "No customs statement found.",
+   "official_evidence_url": "https://www.customs.go.th/",
+   "commercial_vendors": [
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Thailand listed; not on Datamyne country page"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "DBD DataWarehouse (candidate; root URL answered HTTP 302, not tested)",
+    "url": "https://datawarehouse.dbd.go.th/",
+    "format": "Unverified",
+    "what_it_names": "Registered juristic persons by TSIC (unverified)",
+    "limits": "Unverified, likely Thai-language search only"
+   },
+   "how_to_work_it": "Weak coverage. Try the reseller sample; otherwise registry by TSIC after manual check."
+  },
+  {
+   "country": "Philippines",
+   "iso2": "PH",
+   "customs_names_importers": "unverified",
+   "official_evidence": "No customs statement found.",
+   "official_evidence_url": "https://customs.gov.ph/",
+   "commercial_vendors": [
+    {
+     "name": "Panjiva / S&P GTIS",
+     "url": "https://www.spglobal.com/en/enterprise/btp/gtis.html",
+     "coverage": "Philippines listed in S&P transactional data (via search summary)"
+    },
+    {
+     "name": "Descartes Datamyne",
+     "url": "https://www.datamyne.com/country",
+     "coverage": "Philippines listed"
+    },
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Philippines listed"
+    }
+   ],
+   "free_named_substitute": null,
+   "how_to_work_it": "Buy Panjiva Philippines sample. No tested free substitute."
+  },
+  {
+   "country": "Hong Kong",
+   "iso2": "HK",
+   "customs_names_importers": "unverified",
+   "official_evidence": "No statement found. Hong Kong is a re-export hub with thin commodity-level published trade data.",
+   "official_evidence_url": "https://www.censtatd.gov.hk/",
+   "commercial_vendors": [],
+   "free_named_substitute": null,
+   "how_to_work_it": "No vendor found on Datamyne or Trade Data Pro country pages. Companies Registry open data URL I tried returned 404. Treat as gap."
+  },
+  {
+   "country": "Australia",
+   "iso2": "AU",
+   "customs_names_importers": "no",
+   "official_evidence": "ABS: international merchandise trade statistics are released under passive confidentiality; traders can request suppression, and identifiable commodity flows are moved to a confidential commodities group. No importer names published. Read via search excerpt of ABS data-confidentiality page.",
+   "official_evidence_url": "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/international-merchandise-trade-australia-concepts-sources-and-methods/2018/data-confidentiality",
+   "commercial_vendors": [
+    {
+     "name": "Descartes Datamyne",
+     "url": "https://www.datamyne.com/country",
+     "coverage": "Australia listed"
+    },
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Australia listed"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "ABN Bulk Extract (data.gov.au, Australian Business Register)",
+    "url": "https://data.gov.au/data/dataset/abn-bulk-extract",
+    "format": "XML in two zip files (public_split_1_10.zip about 503 MB; 11_20), updated 16 Dec 2026; HEAD request returned 200 keyless; not downloaded",
+    "what_it_names": "All ABN holders: legal and trading names, state, postcode, status",
+    "limits": "No industry code confirmed in extract (unverified); not a trade list"
+   },
+   "how_to_work_it": "Registry gives names only; filter by name keywords (metals, scrap, coffee) or join with RMI/LME lists. Vendor Australia data type unverified."
+  },
+  {
+   "country": "Germany / EU",
+   "iso2": "DE",
+   "customs_names_importers": "unverified",
+   "official_evidence": "No statement found; Regulation (EC) No 471/2009 confidentiality article not read (EUR-Lex fetch returned empty).",
+   "official_evidence_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009R0471",
+   "commercial_vendors": [
+    {
+     "name": "Descartes Datamyne",
+     "url": "https://www.datamyne.com/country",
+     "coverage": "Germany and most EU states listed (Austria, Belgium, France, Italy, Netherlands, Spain etc); data type not stated"
+    },
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Germany listed"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "RMI Public List / smelter-refiner lists (global, filter by country)",
+    "url": "https://www.responsiblemineralsinitiative.org/facilities-lists/public-list/",
+    "format": "HTML pages plus PDF (media/docs/RMI_Public_List.pdf, 92 KB, downloaded keyless); processor lists for copper, nickel, zinc, lithium, cobalt, silver, gold, tin",
+    "what_it_names": "smelters and refiners (large concentrate, scrap and bullion importers) with facility country",
+    "limits": "Producers not all importers; no shipment volumes; scrap traders, coffee and brokers absent"
+   },
+   "how_to_work_it": "EU customs data is not public by importer. Use RMI plus LME brand/warehouse lists; Datamyne EU data type unverified."
+  },
+  {
+   "country": "Brazil",
+   "iso2": "BR",
+   "customs_names_importers": "no",
+   "official_evidence": "Brazilian appeal decisions (CMRI 2024) record MDIC refusing lists of exporting/importing company names and CNPJ, citing cross-referencing risk; Comex Stat CSV omits CNPJ. Read via search summary; the PDF text could not be extracted.",
+   "official_evidence_url": "https://www.gov.br/casacivil/pt-br/assuntos/colegiados/comissao-mista-de-reavaliacao-de-informacoes-cmri/decisoes-de-recurso-de-4a-instancia/2024/decisao-473-2024-nup-52016-000080-2024-11.pdf",
+   "commercial_vendors": [
+    {
+     "name": "Panjiva",
+     "url": "https://panjiva.com/",
+     "coverage": "Brazil page listed in search results"
+    },
+    {
+     "name": "Descartes Datamyne",
+     "url": "https://www.datamyne.com/country",
+     "coverage": "Brazil listed"
+    },
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Brazil listed"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "Receita Federal CNPJ open data with CNAE (candidate; page fetch timed out)",
+    "url": "https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/cadastros/consultas/dados-publicos-cnpj",
+    "format": "Unverified, believed CSV zips",
+    "what_it_names": "Registered companies with CNAE (unverified)",
+    "limits": "Not tested; CNAE codes for metals/scrap/coffee not verified"
+   },
+   "how_to_work_it": "Use Panjiva/Datamyne for names. Registry route needs CNAE codes verified first."
+  },
+  {
+   "country": "Chile",
+   "iso2": "CL",
+   "customs_names_importers": "no",
+   "official_evidence": "Aduanas open monthly transaction data excludes personal data, reserved data and data that directly identify the people involved in the operations (page read).",
+   "official_evidence_url": "https://www.aduana.cl/aduanas-publica-informacion-de-importaciones-y-exportaciones-en-su-web/aduana/2016-09-30/162849.html",
+   "commercial_vendors": [
+    {
+     "name": "ImportGenius",
+     "url": "https://support.importgenius.com/portal/en/kb/articles/what-countries-trade-data-is-available-on-importgenius",
+     "coverage": "Chile listed (ocean add-on)"
+    },
+    {
+     "name": "Descartes Datamyne",
+     "url": "https://www.datamyne.com/country",
+     "coverage": "Chile listed"
+    },
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Chile listed"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "RMI Public List / smelter-refiner lists (global, filter by country)",
+    "url": "https://www.responsiblemineralsinitiative.org/facilities-lists/public-list/",
+    "format": "HTML pages plus PDF (media/docs/RMI_Public_List.pdf, 92 KB, downloaded keyless); processor lists for copper, nickel, zinc, lithium, cobalt, silver, gold, tin",
+    "what_it_names": "smelters and refiners (large concentrate, scrap and bullion importers) with facility country",
+    "limits": "Producers not all importers; no shipment volumes; scrap traders, coffee and brokers absent"
+   },
+   "how_to_work_it": "Use ImportGenius Chile for names; Aduanas open data gives volumes by HS without importers, useful for sizing copper concentrate and scrap flows."
+  },
+  {
+   "country": "Turkey",
+   "iso2": "TR",
+   "customs_names_importers": "unverified",
+   "official_evidence": "No statement found.",
+   "official_evidence_url": "https://ticaret.gov.tr/",
+   "commercial_vendors": [
+    {
+     "name": "ImportGenius",
+     "url": "https://support.importgenius.com/portal/en/kb/articles/what-countries-trade-data-is-available-on-importgenius",
+     "coverage": "Turkey listed"
+    },
+    {
+     "name": "Panjiva / S&P GTIS",
+     "url": "https://www.spglobal.com/en/enterprise/btp/gtis.html",
+     "coverage": "Turkey listed (via search summary)"
+    },
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "Turkey listed"
+    }
+   ],
+   "free_named_substitute": {
+    "name": "TIM exporters site (candidate, not tested)",
+    "url": "https://www.tim.org.tr/en/",
+    "format": "Unverified",
+    "what_it_names": "Exporter associations (unverified)",
+    "limits": "Export-side"
+   },
+   "how_to_work_it": "Turkey has two named vendors (ImportGenius, Panjiva). Strong scrap-import market; sample HS 7204 and 7404."
+  },
+  {
+   "country": "United Arab Emirates",
+   "iso2": "AE",
+   "customs_names_importers": "unverified",
+   "official_evidence": "No statement found.",
+   "official_evidence_url": "https://www.dubaicustoms.gov.ae/",
+   "commercial_vendors": [
+    {
+     "name": "Trade Data Pro (reseller)",
+     "url": "https://tradedata.pro/features/trade-search/data-coverage",
+     "coverage": "UAE listed; not on Datamyne country page"
+    }
+   ],
+   "free_named_substitute": null,
+   "how_to_work_it": "Weak coverage: one reseller. Dubai metals traders can be found via LME/DMCC lists (not tested)."
+  }
+ ],
+ "us_free_sources": [
+  {
+   "name": "FDA FSVP Importer List (List of Participants, name and state only)",
+   "url": "https://www.fda.gov/media/195798/download?attachment",
+   "format": "XLSX",
+   "columns": "Firm Legal Name; State Code",
+   "newest_period": "Jul 1 - Sep 30 2026 (quarterly; landing page https://www.fda.gov/food/importing-food-products-united-states/foreign-suppliers-verification-programs-fsvp-list-participants)",
+   "works_keyless": true,
+   "rows": 28821,
+   "notes": "665 KB, downloaded with plain curl. All food importers, not coffee-specific: in the Jul-Sep file 668 firm names contain coffee/cafe and 8 contain copper/metal/steel/aluminum/scrap/zinc/nickel. FDA warns FSVP importer may differ from importer of record. Prior quarter: https://www.fda.gov/media/186093/download (28,897 rows)."
+  },
+  {
+   "name": "Federal Register API (keyless) for FTZ production-activity notices",
+   "url": "https://www.federalregister.gov/api/v1/documents.json?conditions[term]=%22Notification%20of%20Proposed%20Production%20Activity%22%20copper&conditions[agencies][]=foreign-trade-zones-board&order=newest",
+   "format": "JSON",
+   "columns": "title (names company, zone, product), publication_date, html_url, full text lists imported inputs and HTS",
+   "newest_period": "2026-12-15",
+   "works_keyless": true,
+   "rows": 56,
+   "notes": "Extra find: query returned 56 notices since 2025 matching copper, 84 aluminum, 0 coffee; counts are full-text matches. Names firms importing metal inputs through FTZs (e.g. NGK Metals, FTZ 148, Dec 2026)."
+  },
+  {
+   "name": "Section 232 copper investigation public comments, regulations.gov docket BIS-2025-0010",
+   "url": "https://www.regulations.gov/docket/BIS-2025-0010",
+   "format": "Web/API only; metadata via Federal Register API",
+   "columns": "Federal Register notice 2025-04061 (Mar 13 2025, FR docket 250310-0032); 94 comments counted at 2025-04-09 check",
+   "newest_period": "comment period closed 2025-04-01",
+   "works_keyless": false,
+   "rows": 94,
+   "notes": "regulations.gov web pages and downloads.regulations.gov returned HTTP 403 (CloudFront block) to plain curl; api.regulations.gov returns API_KEY_MISSING. Not bypassed. Comment count is from the 2025 check, current count unverified."
+  },
+  {
+   "name": "Section 232 steel/aluminum inclusion requests, regulations.gov docket BIS-2025-0023 (and auto parts ITA-2025-0041)",
+   "url": "https://www.regulations.gov/docket/BIS-2025-0023",
+   "format": "Web/API only",
+   "columns": "requests and determination memoranda posted per BIS; requested HTS codes",
+   "newest_period": "windows opened Sep 15 2025; FR check showed 366 comments to docket",
+   "works_keyless": false,
+   "rows": 366,
+   "notes": "Same 403 / key requirement as above. Requests are submitted by emailing DIBPrograms@bis.doc.gov per BIS. Process doc: https://www.bis.gov/about-bis/bis-leadership-and-offices/sies/section-232-investigations/section-232-steel-aluminum/232-inclusions-processes. Legacy exclusion dockets BIS-2018-0006 (steel), BIS-2018-0002 (aluminum)."
+  },
+  {
+   "name": "BIS Section 232 Exclusions Portal public data extract (legacy 2018-2022 exclusion requests)",
+   "url": "https://232apppublicextract.azurewebsites.net/data/BIS232Data.zip",
+   "format": "ZIP (per BIS guide)",
+   "columns": "unverified; guide PDF returned 403",
+   "newest_period": "unknown",
+   "works_keyless": false,
+   "rows": null,
+   "notes": "Link found on bis.gov page, but host returns HTTP 403 'web app is stopped'. BIS says it no longer accepts or issues exclusions. Dead as of Dec 17 2026."
+  },
+  {
+   "name": "USITC EDIS data web service (investigation and document metadata)",
+   "url": "https://edis.usitc.gov/data/investigation?investigationNumber=701-TA-",
+   "format": "XML",
+   "columns": "investigationNumber, phase, status, title, type, docketNumber, documentListUri; document list gives documentType",
+   "newest_period": "live",
+   "works_keyless": true,
+   "rows": 20,
+   "notes": "Metadata calls answered keyless (20 per page, my filter was ignored on list call; direct investigation/731-1103 worked). USITC guide says a token is required; party/service lists are public HTML pages, not via this API. Importer questionnaire responses are confidential, so names come only from service lists and public briefs. Limited value."
+  },
+  {
+   "name": "Responsible Minerals Initiative public list (US-usable global smelter list)",
+   "url": "https://www.responsiblemineralsinitiative.org/media/docs/RMI_Public_List.pdf",
+   "format": "PDF 92 KB",
+   "columns": "smelter/refiner names with country (not parsed)",
+   "newest_period": "unknown",
+   "works_keyless": true,
+   "rows": null,
+   "notes": "Downloaded with 200. Per-metal pages for copper, nickel, zinc, lithium, cobalt, silver, gold, tin exist."
+  },
+  {
+   "name": "LME warehouse companies and brands pages",
+   "url": "https://www.lme.com/en/trading/warehousing-and-brands/warehouse-companies",
+   "format": "HTML",
+   "columns": "not read",
+   "newest_period": "n/a",
+   "works_keyless": false,
+   "rows": null,
+   "notes": "lme.com returned HTTP 403 to plain curl; not bypassed. Use a browser manually."
+  }
+ ],
+ "singapore_ssic": [
+  {
+   "code": "46620",
+   "label": "Wholesale of metals and metal ores (except general hardware)",
+   "source_url": "https://www.singstat.gov.sg/files/d72a3cb8-16c9-49c6-aec6-8b7360831072.xlsx"
+  },
+  {
+   "code": "46651",
+   "label": "Wholesale of scrap, junk and waste dealers",
+   "source_url": "https://www.singstat.gov.sg/files/d72a3cb8-16c9-49c6-aec6-8b7360831072.xlsx"
+  },
+  {
+   "code": "46659",
+   "label": "Wholesale of other intermediate products, waste and scrap n.e.c.",
+   "source_url": "https://www.singstat.gov.sg/files/d72a3cb8-16c9-49c6-aec6-8b7360831072.xlsx"
+  },
+  {
+   "code": "46223",
+   "label": "Wholesale of coffee, cocoa and tea",
+   "source_url": "https://www.singstat.gov.sg/files/d72a3cb8-16c9-49c6-aec6-8b7360831072.xlsx"
+  },
+  {
+   "code": "38301",
+   "label": "Recycling of metal waste and scrap (processors; adjacent)",
+   "source_url": "https://www.singstat.gov.sg/files/d72a3cb8-16c9-49c6-aec6-8b7360831072.xlsx"
+  }
+ ],
+ "singapore_acra": {
+  "collection_id": 2,
+  "collection_metadata_url": "https://api-production.data.gov.sg/v2/public/api/collections/2/metadata",
+  "dataset_ids": {
+   "A": "d_8575e84912df3c28995b8e6e0e05205a",
+   "B": "d_3a3807c023c61ddfba947dc069eb53f2",
+   "C": "d_c0650f23e94c42e7a20921f4c5b75c24",
+   "D": "d_acbc938ec77af18f94cecc4a7c9ec720",
+   "E": "d_124a9bd407c7a25f8335b93b86e50fdd",
+   "F": "d_4526d47d6714d3b052eed4a30b8b1ed6",
+   "G": "d_b58303c68e9cf0d2ae93b73ffdbfbfa1",
+   "H": "d_fa2ed456cf2b8597bb7e064b08fc3c7c",
+   "I": "d_85518d970b8178975850457f60f1e738",
+   "J": "d_478f45a9c541cbe679ca55d1cd2b970b",
+   "K": "d_5573b0db0575db32190a2ad27919a7aa",
+   "L": "d_a2141adf93ec2a3c2ec2837b78d6d46e",
+   "M": "d_9af9317c646a1c881bb5591c91817cc6",
+   "N": "d_67e99e6eabc4aad9b5d48663b579746a",
+   "O": "d_5c4ef48b025fdfbc80056401f06e3df9",
+   "P": "d_181005ca270b45408b4cdfc954980ca2",
+   "Q": "d_4130f1d9d365d9f1633536e959f62bb7",
+   "R": "d_2b8c54b2a490d2fa36b925289e5d9572",
+   "S": "d_df7d2d661c0c11a7c367c9ee4bf896c1",
+   "T": "d_72f37e5c5d192951ddc5513c2b134482",
+   "U": "d_0cc5f52a1f298b916f317800251057f3",
+   "V": "d_e97e8e7fc55b85a38babf66b0fa46b73",
+   "W": "d_af2042c77ffaf0db5d75561ce9ef5688",
+   "X": "d_1cd970d8351b42be4a308d628a6dd9d3",
+   "Y": "d_31af23fdb79119ed185c256f03cb5773",
+   "Z": "d_4e3db8955fdcda6f9944097bef3d2724",
+   "Others": "d_300ddc8da4e8f7bdc1bfc62d0d99e2e7"
+  },
+  "api_call_example": "curl -G 'https://data.gov.sg/api/action/datastore_search' --data-urlencode 'resource_id=d_8575e84912df3c28995b8e6e0e05205a' --data-urlencode 'filters={\"primary_ssic_code\":\"46620\",\"entity_status_description\":\"Live Company\"}' --data-urlencode 'fields=uen,entity_name,primary_ssic_code,postal_code' --data-urlencode 'limit=100'  (tested: returned 200 with total 76 for letter A, no key)",
+  "csv_download": "GET https://api-open.data.gov.sg/v1/public/api/datasets/{id}/poll-download returns data.url, a signed S3 CSV link (valid 1 h); letter A downloaded: 58 MB, 177,240 rows",
+  "columns": "uen, issuance_agency_id, entity_name, entity_type_description, business_constitution_description, company_type_description, paf_constitution_description, entity_status_description, registration_incorporation_date, uen_issue_date, address fields, account_due_date, annual_return_date, primary_ssic_code, primary_ssic_description, primary_user_described_activity, secondary_ssic_code, secondary_ssic_description, secondary_user_described_activity, no_of_officers, former_entity_name1-15, audit firm fields",
+  "newest_period": "collection updated 2026-12-15; latest uen_issue_date in letter A 2026-11-30",
+  "letter_A_counts": "46620: 190 primary (79 live) and 101 secondary; 46651: 103 (16 live) / 61; 46659: 18 (7) / 19; 46223: 79 (25) / 41; 38301: 72 (27) / 60",
+  "rate_limit": "HTTP 429 after rapid calls; wait ~10 s or use an API key",
+  "ssic_version_note": "Codes validated against SingStat SSIC 2025 structure xlsx (last updated 31 Dec 2025) and the SSIC 2020 correspondence table; descriptions in ACRA rows are mostly 'na' so filter by code"
+ }
+}

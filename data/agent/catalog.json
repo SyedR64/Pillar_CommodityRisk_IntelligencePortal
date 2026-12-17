@@ -1,0 +1,7 @@
+{"roles":[
+{"id":"gtm","title":"GTM lead","question":"Which leads should we work first?","prompts":["Hot leads this week","What does the UK carbon charge do for us?","Which events are worth going to?"],"find":{"stage":"Hot"},"head":"Today"},
+{"id":"bdr","title":"BDR","question":"Who do I call first?","prompts":["Hot coffee leads","Write to The Coffee Compass","New importers"],"find":{"stage":"Hot"},"head":"Your calls today"},
+{"id":"ae","title":"Account executive","question":"Who is exposed right now?","prompts":["Warm copper leads","What moved most in three months?","Aluminum buyers with a rule date"],"find":{"stage":"Warm"},"head":"Buying now"},
+{"id":"sg","title":"General manager, Singapore","question":"Who can we reach in Asia?","prompts":["Singapore scrap dealers","Asia events in 2027","How do we find buyers in Japan?"],"find":{"country":"Singapore"},"head":"Singapore"},
+{"id":"founder","title":"Founder","question":"Is the pipeline real?","prompts":["How many leads do we have?","Where does the data come from?","First imports"],"find":{"stage":"Hot"},"head":"Today"}
+]}

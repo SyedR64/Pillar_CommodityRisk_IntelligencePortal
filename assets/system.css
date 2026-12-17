@@ -1,0 +1,992 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Pillar GTM · design system (system.css)
+   One file, every page: landing, portal, gallery, concept sites, OS pages,
+   playbooks, theater, print. Spec and checklist: UNIFIED.md.
+
+   1 tokens · 2 dark variant · 3 company accents · 4 base · 5 frame (top bar,
+   sheet, Viewing as path and sheet, banner, crumb) · 6 page scaffolding (hero, section, grid, card, KPI,
+   table, note, est., chips, buttons, CTA, footer, prose) · 7 layouts (app,
+   minimal, embed) · 8 responsive · 9 motion · 10 print
+
+   Rules: every token is prefixed --sys- (company accents are --co-*), every
+   class is prefixed .sys-, element resets use :where() so page CSS always wins.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · tokens (light, the default) ──────────────────────────────────────── */
+:root{
+  /* surfaces + ink */
+  --sys-bg:#f9f9f8; --sys-bg-2:#f1f2ee; --sys-bg-3:#e8e9e5;
+  --sys-surface:#ffffff; --sys-surface-2:#f7f7f5;
+  --sys-ink:#171e17; --sys-ink-2:#3b423b; --sys-mute:#565d56; --sys-mute-2:#636a63;   /* both pass 4.5:1 on --sys-bg-3 (Accessibility, UNIFIED.md §13) */
+  --sys-line:#e3e4df; --sys-line-2:#d0d3cd;
+  --sys-on-ink:#ffffff;                 /* text on an ink (primary) fill */
+  --sys-on-accent:#0c110d;              /* text on a company-accent or brand fill (white fails on most accents) */
+  --sys-navy:#252b24;
+  /* brand */
+  --sys-brand:#005836; --sys-accent:#559099; --sys-orange:#f2832f; --sys-coral:#e2533f; --sys-violet:#b7791f;
+  --sys-grad:linear-gradient(100deg,#559099 0%,#005836 55%,#171e17 100%);
+  --sys-grad-soft:linear-gradient(100deg,rgba(85,144,153,.14),rgba(85,144,153,.06) 40%,rgba(0,88,54,.10));
+  /* status */
+  --sys-good:#15803d; --sys-warn:#b45309; --sys-bad:#c62828; --sys-info:#3d7780;
+  /* frame */
+  --sys-top-h:56px; --sys-top-bg:rgba(251,250,247,.86);
+  --sys-banner-bg:#171e17; --sys-banner-fg:#e9ecf1;
+  --sys-footer-bg:#171e17; --sys-footer-fg:#c4ccd8; --sys-footer-mute:#8792a3;
+  /* company accents (same hues as the portal rail) */
+  --co-aa:#3b82f6; --co-ar:#10b981; --co-tr:#ef4444; --co-sk:#f59e0b; --co-sl:#8b5cf6;
+  --co:var(--sys-brand); --co-ink:var(--sys-brand); --co-soft:rgba(0,88,54,.08);
+  /* type */
+  --sys-font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sys-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sys-fs-2xs:11px;                      /* mono labels, table heads */
+  --sys-fs-xs:12px;                       /* kickers, provenance */
+  --sys-fs-sm:13.5px;                     /* meta, notes, chips */
+  --sys-fs-base:16px;                     /* body */
+  --sys-fs-md:17px;                       /* prose */
+  --sys-fs-lg:clamp(17px,1.6vw,20px);     /* leads */
+  --sys-fs-xl:clamp(19px,1.8vw,22px);     /* h3, card titles */
+  --sys-fs-2xl:clamp(28px,4.2vw,48px);    /* h2, section titles */
+  --sys-fs-3xl:clamp(36px,6.2vw,72px);    /* h1, page titles */
+  --sys-fs-display:clamp(48px,9vw,112px); /* landing hero only */
+  --sys-lh-tight:1.04; --sys-lh-snug:1.28; --sys-lh-body:1.6;
+  --sys-tr-display:-.05em; --sys-tr-head:-.04em; --sys-tr-title:-.02em; --sys-tr-label:.12em;
+  /* spacing scale (4-based) */
+  --sys-sp-1:4px; --sys-sp-2:8px; --sys-sp-3:12px; --sys-sp-4:16px; --sys-sp-5:24px;
+  --sys-sp-6:32px; --sys-sp-7:48px; --sys-sp-8:64px; --sys-sp-9:96px; --sys-sp-10:128px;
+  --sys-section-y:clamp(56px,8vw,112px);  /* vertical rhythm between sections */
+  --sys-head-gap:clamp(28px,4vw,48px);    /* section head → content */
+  --sys-gap:16px;                         /* grid gap */
+  /* layout */
+  --sys-wrap:1200px; --sys-wrap-wide:1320px; --sys-wrap-narrow:760px; --sys-gut:clamp(16px,4vw,40px);
+  /* radii */
+  --sys-r-xs:6px; --sys-r-sm:10px; --sys-r:16px; --sys-r-md:var(--sys-r); --sys-r-lg:24px; --sys-r-pill:999px;  /* --sys-r-md is an alias of --sys-r */
+  --sys-r-xl:32px;                        /* the command band (§6q) */
+  /* the command band (§6q): one display face for its single headline, never under 28px; figures in Inter */
+  --sys-font-display:"Instrument Serif",ui-serif,Georgia,"Times New Roman",serif;
+  /* the headline follows the band's own width (cqi of the band, a size container), not the window: 44px+ on a tablet band,
+     one line beside the docked agent; a little smaller once the mark takes the band's top-right corner */
+  --sys-fs-command:clamp(36px,7cqi,66px); --sys-fs-command-marked:clamp(36px,6.2cqi,66px); --sys-tr-command:-.03em;
+  --sys-fs-fig:clamp(24px,2.3vw,34px);
+  /* the band is a deep navy island in both themes (one step lighter than the page in dark, §2); panels inside it are
+     lighter washes, not borders */
+  --sys-cmd-bg:#171e17; --sys-cmd-panel:rgba(255,255,255,.055); --sys-cmd-panel-2:rgba(255,255,255,.09); --sys-cmd-line:rgba(255,255,255,.10);
+  --sys-cmd-field:rgba(255,255,255,.08); --sys-cmd-field-line:rgba(255,255,255,.16);   /* the ask box on the band */
+  --sys-cmd-glow-1:rgba(134,196,152,.18); --sys-cmd-glow-2:rgba(240,135,74,.09);        /* the band's light, top right and floor */
+  /* the hold bar (§6q): its track and the hatch of the exit window */
+  --sys-hold-track:#e4e0d6; --sys-hold-zone:#b45309; --sys-hold-mark:#3b423b;
+  /* shadows */
+  --sys-sh-1:0 1px 2px rgba(23,30,23,.05),0 1px 1px rgba(23,30,23,.03);
+  --sys-sh-2:0 12px 32px -12px rgba(23,30,23,.16),0 2px 6px rgba(23,30,23,.05);
+  --sys-sh-3:0 40px 80px -30px rgba(23,30,23,.35),0 12px 28px -12px rgba(23,30,23,.18);
+  --sys-ring:0 0 0 3px rgba(226,83,63,.25);
+  /* motion */
+  --sys-ease:cubic-bezier(.2,.7,.2,1); --sys-t:.2s;
+}
+
+/* ── 2 · dark variant (portal console, theater, dark bands) ───────────────── */
+/* On <html> for a whole page (app.html, theater.html) or on any container for a
+   dark band. Same type, spacing, radii, accents; only colour tokens change.     */
+[data-sys-theme="dark"]{
+  color-scheme:dark;
+  --sys-bg:#0c110d; --sys-bg-2:#111812; --sys-bg-3:#1b251e;
+  --sys-surface:#131913; --sys-surface-2:#1b251e;
+  --sys-ink:#e9efe9; --sys-ink-2:#bac4bb; --sys-mute:#939d94; --sys-mute-2:#848e85;
+  --sys-line:#242c25; --sys-line-2:#323c33;
+  --sys-on-ink:#0c110d;
+  --sys-brand:#86c9ab; --sys-accent:#559099;
+  --sys-grad-soft:linear-gradient(100deg,rgba(85,144,153,.16),rgba(85,144,153,.08) 40%,rgba(0,88,54,.14));
+  --sys-good:#2ecc8f; --sys-warn:#f5b73d; --sys-bad:#ff6b6b; --sys-info:#8fc0c7;
+  --sys-top-bg:rgba(17,24,18,.9);
+  --sys-banner-bg:#1b251e; --sys-banner-fg:#c9d3df;
+  --sys-footer-bg:#080b08; --sys-footer-fg:#bac4bb; --sys-footer-mute:#6b7a8d;
+  --sys-sh-1:0 1px 2px rgba(0,0,0,.4);
+  --sys-sh-2:0 14px 34px -14px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.35);
+  --sys-sh-3:0 40px 80px -30px rgba(0,0,0,.75),0 12px 28px -12px rgba(0,0,0,.5);
+  --co-ink:color-mix(in srgb,var(--co) 78%,var(--sys-ink));
+  --co-soft:color-mix(in srgb,var(--co) 14%,transparent);
+}
+[data-sys-theme="dark"]:not(html){background:var(--sys-bg);color:var(--sys-ink)}
+[data-sys-theme="dark"]:not([data-co]):not([data-co] *){--co:var(--sys-brand);--co-ink:var(--sys-brand)}
+/* The portal's own light toggle (html[data-theme="light"]) and any explicit
+   light island fall back to the light tokens.                                  */
+:root[data-sys-theme="dark"][data-theme="light"],[data-sys-theme="light"]{
+  color-scheme:light;
+  --sys-bg:#f9f9f8; --sys-bg-2:#f1f2ee; --sys-bg-3:#e8e9e5; --sys-surface:#fff; --sys-surface-2:#f7f7f5;
+  --sys-ink:#171e17; --sys-ink-2:#3b423b; --sys-mute:#565d56; --sys-mute-2:#636a63;
+  --sys-line:#e3e4df; --sys-line-2:#d0d3cd; --sys-on-ink:#fff; --sys-brand:#005836; --sys-accent:#559099;
+  --sys-good:#15803d; --sys-warn:#b45309; --sys-bad:#c62828; --sys-info:#3d7780;
+  --sys-top-bg:rgba(251,250,247,.86); --sys-banner-bg:#171e17; --sys-banner-fg:#e9ecf1;
+  --sys-footer-bg:#171e17; --sys-footer-fg:#c4ccd8; --sys-footer-mute:#8792a3;
+}
+[data-sys-theme="light"]:not(html){background:var(--sys-bg);color:var(--sys-ink)}
+/* The command band's tokens follow the page, not the band: the band carries data-sys-theme="dark" on itself and keeps
+   the root's values. In dark the band sits one step above the page (--sys-bg). */
+:root[data-sys-theme="dark"]:not([data-theme="light"]){
+  --sys-cmd-bg:#1b221b; --sys-cmd-panel:rgba(255,255,255,.05); --sys-cmd-panel-2:rgba(255,255,255,.085);
+  --sys-hold-track:#242c25; --sys-hold-zone:#f5b73d; --sys-hold-mark:#bac4bb;
+}
+/* Text-safe status shades: status colours as text (est. badges, status chips,
+   risk levels) sit on 10–12% tints of themselves, where the raw hue misses
+   4.5:1. Declared on every theme root so a dark band resolves its own shade.   */
+:root,[data-sys-theme]{
+  --sys-good-ink:color-mix(in srgb,var(--sys-good) 75%,var(--sys-ink)); --sys-warn-ink:color-mix(in srgb,var(--sys-warn) 75%,var(--sys-ink));
+  --sys-bad-ink:color-mix(in srgb,var(--sys-bad) 75%,var(--sys-ink));   --sys-info-ink:color-mix(in srgb,var(--sys-info) 75%,var(--sys-ink));
+}
+
+/* ── 3 · company accents ──────────────────────────────────────────────────── */
+/* data-co on <body> (whole concept site) or on one card/chip/crumb. --co is the
+   raw accent (bars, dots, rules); --co-ink is a text-safe shade of it.          */
+[data-co="aa"]{--co:var(--co-aa)} [data-co="ar"]{--co:var(--co-ar)} [data-co="tr"]{--co:var(--co-tr)}
+[data-co="sk"]{--co:var(--co-sk)} [data-co="sl"]{--co:var(--co-sl)}
+[data-co]{--co-ink:color-mix(in srgb,var(--co) 45%,var(--sys-ink));--co-soft:color-mix(in srgb,var(--co) 12%,transparent)}
+[data-sys-theme="dark"] [data-co],[data-sys-theme="dark"][data-co]{--co-ink:color-mix(in srgb,var(--co) 80%,var(--sys-ink))}
+
+/* ── 4 · base (zero specificity, page CSS overrides) ──────────────────────── */
+[class*="sys-"],[class*="sys-"]::before,[class*="sys-"]::after{box-sizing:border-box}
+:where(html){-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--sys-top-h) + var(--sys-subnav-h,0px) + 16px)}
+html:has(.sys-subnav){--sys-subnav-h:48px}
+:where(body){margin:0;background:var(--sys-bg);color:var(--sys-ink);font:400 var(--sys-fs-base)/var(--sys-lh-body) var(--sys-font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+:where([class*="sys-"]) :where(h1,h2,h3,h4,p,ul,ol,figure,blockquote){margin:0}
+:where([class*="sys-"]) :where(img,svg,video){max-width:100%}
+:where([class*="sys-"]) :where(a){color:inherit}
+:where([class*="sys-"]) :where(button){font:inherit;color:inherit}
+/* Focus: every interactive element on every page gets a visible ring. The bare
+   :where(:focus-visible) fallback has zero specificity, so a page that draws its
+   own ring (box-shadow on inputs, stroke on SVG nodes) still wins; nothing may
+   remove focus without replacing it (UNIFIED.md §13). Dark surfaces inside a
+   light page (banner, footer, dark bands) switch to the light-on-dark shade.   */
+:root{--sys-focus:#005836}
+[data-sys-theme="dark"],.sys-banner,.sys-footer{--sys-focus:#86c9ab}
+:root[data-sys-theme="dark"][data-theme="light"],[data-sys-theme="light"]{--sys-focus:#005836}
+:where(:focus-visible){outline:2px solid var(--sys-focus);outline-offset:2px}
+:where(.sys-top,.sys-banner,.sys-crumb,.sys-footer,[class*="sys-"]) :focus-visible{outline:2px solid var(--sys-focus);outline-offset:3px;border-radius:6px}
+:where(main[tabindex="-1"]):focus{outline:none}
+/* Pages that own their print layout (the memo) keep a private orange accent for
+   kickers, footnote marks and h4 labels; on white it misses 4.5:1, so text reads
+   the text-safe brand shade instead (same hue family, 4.6:1 on the memo tints). */
+body[data-sys-print="own"]{--accent:var(--sys-brand)}
+.sys-wrap{width:100%;max-width:var(--sys-wrap);margin:0 auto;padding:0 var(--sys-gut)}
+.sys-wrap--wide{max-width:var(--sys-wrap-wide)}
+.sys-wrap--narrow{max-width:calc(var(--sys-wrap-narrow) + 2 * var(--sys-gut))}
+.sys-skip{position:absolute;left:-9999px;top:8px;z-index:200;background:var(--sys-ink);color:var(--sys-on-ink);padding:10px 14px;border-radius:var(--sys-r-sm);text-decoration:none;font:600 14px var(--sys-font)}
+.sys-skip:focus{left:12px;outline:2px solid var(--sys-focus);outline-offset:2px}
+.sys-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.sys-mono{font-family:var(--sys-mono)}
+.sys-num{font-family:var(--sys-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sys-grad-text{background:var(--sys-grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sys-muted{color:var(--sys-mute)}
+/* muted text inside a selected (ink-filled) chip or button reads the fill's own ink */
+:is([aria-pressed="true"],[aria-current],[aria-selected="true"]).sys-chip .sys-muted{color:color-mix(in srgb,var(--sys-on-ink) 80%,var(--sys-ink))}
+.sys-stack{display:flex;flex-direction:column;gap:var(--sys-sp-4)}
+.sys-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sys-sp-3)}
+.sys-divider{height:1px;border:0;background:var(--sys-line);margin:var(--sys-sp-6) 0}
+.sys-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--co);flex-shrink:0}
+.sys-dot--live{background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.45);animation:sys-pulse 2.2s infinite}
+@keyframes sys-pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+
+/* ── 5a · frame: top bar ──────────────────────────────────────────────────── */
+.sys-top{position:sticky;top:0;z-index:80;height:var(--sys-top-h);background:var(--sys-top-bg);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--sys-line);color:var(--sys-ink);font:400 15px/1.2 var(--sys-font)}
+.sys-top-in{position:relative;height:100%;max-width:var(--sys-wrap);margin:0 auto;padding:0 var(--sys-gut);display:flex;align-items:center;gap:var(--sys-sp-5)}
+.sys-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex-shrink:0;min-width:0}
+.sys-brand svg{width:30px;height:30px;flex-shrink:0;border-radius:50%}
+[data-sys-theme="dark"] .sys-brand svg,.sys-footer .sys-brand svg{box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.sys-brand-name{display:flex;flex-direction:column;font-weight:800;font-size:15px;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}
+.sys-brand-sub{font:500 10px/1.2 var(--sys-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--sys-mute);margin-top:3px}
+.sys-nav{display:flex;align-items:center;gap:2px;min-width:0}
+.sys-nav a{position:relative;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:var(--sys-r-pill);text-decoration:none;font:500 14px/1 var(--sys-font);letter-spacing:-.005em;color:var(--sys-ink-2);white-space:nowrap;transition:background var(--sys-t),color var(--sys-t)}
+.sys-nav a:hover{background:var(--sys-bg-3);color:var(--sys-ink)}
+.sys-nav a[aria-current]{color:var(--sys-ink);font-weight:600}
+.sys-nav a[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:calc((34px - var(--sys-top-h)) / 2);height:2px;border-radius:2px;background:var(--sys-grad)}
+.sys-ext{width:10px;height:10px;opacity:.6}
+.sys-top-actions{margin-left:auto;display:flex;align-items:center;gap:var(--sys-sp-2);flex-shrink:0}
+.sys-ask{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 13px;border-radius:var(--sys-r-pill);border:1px solid var(--sys-line-2);background:var(--sys-surface);color:var(--sys-ink);font:600 13.5px/1 var(--sys-font);cursor:pointer;transition:border-color var(--sys-t),box-shadow var(--sys-t),transform var(--sys-t)}
+.sys-ask:hover{border-color:var(--sys-ink);box-shadow:var(--sys-sh-2)}
+.sys-ask[aria-expanded="true"]{border-color:var(--sys-ink);background:var(--sys-bg-3)}   /* a page's own Ask panel is open (frame.js setAskState) */
+.sys-ask .sys-dot{background:#22c55e;width:7px;height:7px}
+.sys-kbd{display:inline-flex;align-items:center;height:22px;padding:0 6px;border-radius:var(--sys-r-xs);background:var(--sys-bg-3);color:var(--sys-mute);font:500 11px/1 var(--sys-mono);letter-spacing:.02em}
+.sys-menu{display:none;width:40px;height:40px;border-radius:var(--sys-r-pill);border:1px solid var(--sys-line-2);background:var(--sys-surface);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
+.sys-menu span{display:block;width:16px;height:1.6px;border-radius:2px;background:var(--sys-ink);transition:transform var(--sys-t)}
+.sys-menu[aria-expanded="true"] span:first-child{transform:translateY(3.3px) rotate(45deg)}
+.sys-menu[aria-expanded="true"] span:last-child{transform:translateY(-3.3px) rotate(-45deg)}
+
+/* ── 5b · frame: mobile sheet ─────────────────────────────────────────────── */
+.sys-sheet{position:absolute;left:0;right:0;top:100%;max-height:calc(100dvh - var(--sys-top-h));overflow:auto;background:var(--sys-bg);border-bottom:1px solid var(--sys-line);box-shadow:var(--sys-sh-2);padding:var(--sys-sp-2) var(--sys-gut) var(--sys-sp-5)}
+.sys-sheet[hidden]{display:none}
+.sys-sheet a{display:flex;justify-content:space-between;align-items:center;gap:var(--sys-sp-4);min-height:52px;padding:0 4px;border-bottom:1px solid var(--sys-line);text-decoration:none;font:600 17px/1.2 var(--sys-font);letter-spacing:-.01em;color:var(--sys-ink)}
+.sys-sheet a[aria-current]{color:var(--sys-brand)}
+.sys-sheet .sys-btn{width:100%;margin-top:var(--sys-sp-4)}
+
+/* ── 5b2 · frame: "Viewing as" switch (frame.js bindViewAs; OS build spec 4.2) ── */
+/* Closed: a path right after the brand, "/ ● Organisation / Role ⌄", then a quiet
+   Back to the default role. As the bar narrows (frame.js measures) Back moves into
+   the sheet's header, then the organisation's name and its slash go (the dot
+   stays), then the role title ellipses. Open: a sheet under the bar over a dimmed
+   page mapping every role, organisations in columns and tiers in rows; when the
+   columns do not fit the map scrolls sideways under sticky row labels, and at
+   720px and narrower the sheet is full height with a stacked list (44px rows).  */
+.sys-viewas{display:flex;align-items:center;gap:var(--sys-sp-1);flex:0 1 auto;min-width:0;margin-left:calc(var(--sys-sp-4) - var(--sys-sp-5))}
+.sys-top:has(.sys-viewas) .sys-nav{flex-shrink:0}
+.sys-viewas-slash{flex-shrink:0;color:var(--sys-mute-2);font:400 15px/1 var(--sys-font)}
+.sys-viewas-slash--lead{margin-right:var(--sys-sp-1)}
+.sys-viewas-btn{display:inline-flex;align-items:center;gap:var(--sys-sp-2);min-width:0;height:36px;padding:0 var(--sys-sp-2) 0 var(--sys-sp-3);border:1px solid transparent;border-radius:var(--sys-r-pill);background:transparent;color:var(--sys-ink);font:500 14px/1.2 var(--sys-font);letter-spacing:-.005em;cursor:pointer;transition:background var(--sys-t),border-color var(--sys-t)}
+.sys-viewas-btn:hover{background:var(--sys-bg-3)}
+.sys-viewas-btn[aria-expanded="true"]{background:var(--sys-surface);border-color:var(--sys-line-2);box-shadow:var(--sys-sh-1)}
+.sys-viewas-org{display:inline-flex;align-items:center;gap:var(--sys-sp-2);flex:0 1 auto;min-width:0;color:var(--sys-ink-2)}
+:is(.sys-viewas-org,.sys-viewas-colhead,.sys-viewas-sec-h) .sys-dot{box-shadow:0 0 0 3px var(--co-soft)}
+.sys-viewas-org-t,.sys-viewas-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sys-viewas-title{flex:0 1 auto;font-weight:600;color:var(--sys-ink)}
+.sys-viewas-chev{flex-shrink:0;width:12px;height:12px;color:var(--sys-mute);transition:transform var(--sys-t) var(--sys-ease)}
+.sys-viewas-btn[aria-expanded="true"] .sys-viewas-chev{transform:rotate(180deg)}
+.sys-viewas[data-fit="2"] :is(.sys-viewas-org-t,.sys-viewas-btn>.sys-viewas-slash){display:none}
+.sys-viewas-back{flex-shrink:0;gap:6px;padding:0 var(--sys-sp-3) 0 var(--sys-sp-2);color:var(--sys-mute);font-weight:500}
+.sys-viewas-back:hover{color:var(--sys-ink)}
+.sys-viewas-back[hidden]{display:none}
+/* the firm's accent is the brand, whatever company the page itself belongs to */
+:is(.sys-viewas,.sys-viewas-pop) [data-co="pillar"]{--co:var(--sys-brand)}
+
+.sys-viewas-scrim{position:fixed;left:0;right:0;bottom:0;top:var(--sys-top-h);z-index:9600;background:color-mix(in srgb,var(--sys-ink) 28%,transparent)}
+/* dark: mix from the background, so the page darkens rather than lightens */
+:root[data-sys-theme="dark"]:not([data-theme="light"]) .sys-viewas-scrim{background:color-mix(in srgb,var(--sys-bg) 72%,transparent)}
+.sys-viewas-pop{position:fixed;top:var(--sys-top-h);left:50%;translate:-50% 0;z-index:9601;display:flex;flex-direction:column;width:min(var(--sys-wrap-wide),calc(100vw - 2 * var(--sys-sp-4)));max-height:calc(100dvh - var(--sys-top-h) - var(--sys-sp-5));background:var(--sys-surface);color:var(--sys-ink);border:1px solid var(--sys-line);border-top:0;border-radius:0 0 var(--sys-r-lg) var(--sys-r-lg);box-shadow:var(--sys-sh-3);overflow:hidden;font-family:var(--sys-font)}
+.sys-viewas-scrim[hidden],.sys-viewas-pop[hidden]{display:none}
+.sys-viewas-pop.is-in{animation:sys-viewas-drop var(--sys-t) var(--sys-ease)}
+.sys-viewas-scrim:not([hidden]){animation:sys-viewas-fade var(--sys-t) var(--sys-ease)}
+@keyframes sys-viewas-drop{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes sys-viewas-fade{from{opacity:0}to{opacity:1}}
+.sys-viewas-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sys-sp-4);padding:var(--sys-sp-5) var(--sys-sp-5) var(--sys-sp-3)}
+.sys-viewas-head .sys-card-title{margin:0;white-space:nowrap}
+.sys-viewas-tools{display:flex;align-items:center;gap:var(--sys-sp-2);min-width:0}
+.sys-viewas-find{position:relative;display:flex;align-items:center;min-width:0}
+.sys-viewas-find svg{position:absolute;left:12px;width:15px;height:15px;color:var(--sys-mute);pointer-events:none}
+.sys-viewas-find .sys-input{width:220px;padding-left:34px}
+.sys-viewas-pop .sys-btn--icon{color:var(--sys-ink-2)}
+
+/* the map: Firm | Portfolio companies on one grid (frame.js writes its columns); the side padding lives in the map,
+   so the label spines can stick to the very edge */
+.sys-viewas-none{margin:0;padding:0 var(--sys-sp-5) var(--sys-sp-3);font-size:var(--sys-fs-sm)}
+.sys-viewas-scroll{overflow:auto;min-height:0;padding:var(--sys-sp-3) 0 var(--sys-sp-5);overscroll-behavior:contain;scroll-padding-inline:var(--sys-sp-7) var(--sys-sp-5)}
+.sys-viewas-map{display:grid;align-items:stretch;padding-right:var(--sys-sp-5)}
+.sys-viewas-col{display:contents}
+.sys-viewas-cap{position:sticky;left:0;z-index:1;background:var(--sys-surface)}
+/* once the map has scrolled, the spines fade the columns passing under them */
+.sys-viewas-scroll.is-scrolled :is(.sys-viewas-lab,.sys-viewas-cap)::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:var(--sys-sp-4);background:linear-gradient(90deg,var(--sys-surface),transparent);pointer-events:none}
+.sys-viewas-blk{position:sticky;left:0;z-index:2;justify-self:start;margin:0;padding:0 var(--sys-sp-3) var(--sys-sp-4) var(--sys-sp-5);background:var(--sys-surface);font:600 var(--sys-fs-2xs)/1.2 var(--sys-mono);letter-spacing:var(--sys-tr-label);text-transform:uppercase;color:var(--sys-mute-2)}
+.sys-viewas-sep{width:1px;background:var(--sys-line)}
+.sys-viewas-colhead{display:flex;align-items:center;gap:var(--sys-sp-2);min-width:0;padding:0 var(--sys-sp-3) var(--sys-sp-3) 14px;font:600 14px/1.2 var(--sys-font);letter-spacing:-.01em;color:var(--sys-ink);white-space:nowrap}
+/* row labels: a narrow spine at the left of each block, read bottom to top */
+.sys-viewas-lab{position:sticky;left:0;z-index:1;display:flex;align-items:flex-start;padding:var(--sys-sp-3) var(--sys-sp-2) 0 var(--sys-sp-5);background:linear-gradient(var(--sys-line),var(--sys-line)) var(--sys-sp-5) 0/calc(100% - var(--sys-sp-5)) 1px no-repeat,var(--sys-surface)}
+.sys-viewas-lab span{writing-mode:vertical-rl;transform:rotate(180deg);padding:6px 0;font:600 var(--sys-fs-2xs)/1 var(--sys-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sys-mute);white-space:nowrap}
+.sys-viewas-cell{display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--sys-sp-3) var(--sys-sp-1) var(--sys-sp-4);border-top:1px solid var(--sys-line)}
+.sys-viewas-cell--firm{padding-right:var(--sys-sp-4)}
+/* a role: a full-width text button; the role in view is the ink pill */
+.sys-viewas-role{display:flex;align-items:center;width:100%;min-width:0;height:32px;padding:0 var(--sys-sp-3) 0 10px;border:0;border-radius:var(--sys-r-pill);background:transparent;color:var(--sys-ink-2);font:500 var(--sys-fs-sm)/1.2 var(--sys-font);letter-spacing:-.005em;text-align:left;cursor:pointer;transition:background var(--sys-t),color var(--sys-t),opacity var(--sys-t)}
+.sys-viewas-role span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sys-viewas-role:hover{background:var(--co-soft);color:var(--sys-ink)}
+.sys-viewas-role[aria-current]{background:var(--sys-ink);color:var(--sys-on-ink);font-weight:600}
+.sys-viewas-role:focus-visible{outline:2px solid var(--sys-focus);outline-offset:1px;box-shadow:var(--sys-ring)}
+.sys-viewas-role.is-dim{opacity:.28}
+.sys-viewas-role.is-dim:hover,.sys-viewas-role.is-dim:focus-visible{opacity:.7}
+@media (max-width:720px){
+  .sys-viewas-pop{left:0;right:0;translate:none;width:auto;height:calc(100dvh - var(--sys-top-h));max-height:none;border-radius:0;border-left:0;border-right:0}
+  .sys-viewas-head{padding:var(--sys-sp-4) var(--sys-sp-4) var(--sys-sp-3)}
+  .sys-viewas-tools{flex:1 1 auto;justify-content:flex-end}
+  .sys-viewas-find{flex:1 1 auto;max-width:280px}
+  .sys-viewas-find .sys-input{width:100%;font-size:16px}
+  .sys-viewas-tools .sys-viewas-back{width:36px;min-width:36px;padding:0}
+  .sys-viewas-tools .sys-viewas-back span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .sys-viewas-scroll{flex:1 1 auto;padding:0 var(--sys-sp-4) calc(var(--sys-sp-6) + env(safe-area-inset-bottom,0px))}
+  .sys-viewas-sec{padding:var(--sys-sp-4) 0 var(--sys-sp-3)}
+  .sys-viewas-sec+.sys-viewas-sec{border-top:1px solid var(--sys-line)}
+  .sys-viewas-sec-h{display:flex;align-items:center;gap:var(--sys-sp-2);margin:0;font:700 16px/1.2 var(--sys-font);letter-spacing:-.01em;color:var(--sys-ink)}
+  .sys-viewas-tier{margin:var(--sys-sp-3) 0 var(--sys-sp-1);font:600 var(--sys-fs-2xs)/1.2 var(--sys-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sys-mute)}
+  .sys-viewas-tier-roles{display:flex;flex-direction:column;gap:2px}
+  .sys-viewas-sec .sys-viewas-role{height:44px;padding:0 var(--sys-sp-3);font-size:15px}
+}
+
+/* ── 5c · frame: concept tag (in the page bar, or in the crumb row on a page without one) ── */
+.sys-concept{display:inline-flex;align-items:center;gap:.5ch;flex-shrink:0;height:24px;padding:0 9px;border:1px solid var(--sys-line-2);border-radius:var(--sys-r-pill);background:var(--sys-surface);font:500 11.5px/1 var(--sys-mono);letter-spacing:.01em;color:var(--sys-mute);white-space:nowrap;cursor:help}
+.sys-concept b{color:var(--sys-ink-2);font-weight:600}
+.sys-crumb .sys-concept{margin-left:auto}
+.sys-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ── 5d · frame: breadcrumb ───────────────────────────────────────────────── */
+.sys-crumb{background:var(--sys-bg);border-bottom:1px solid var(--sys-line);font:500 13px/1 var(--sys-font)}
+.sys-crumb-in{max-width:var(--sys-wrap);margin:0 auto;padding:0 var(--sys-gut);height:44px;display:flex;align-items:center;gap:var(--sys-sp-4)}
+.sys-crumb ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:8px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.sys-crumb ol::-webkit-scrollbar{display:none}
+.sys-crumb li{display:flex;align-items:center;gap:8px;color:var(--sys-mute)}
+.sys-crumb li+li::before{content:"/";color:var(--sys-mute-2)}
+.sys-crumb a{color:var(--sys-ink-2);text-decoration:none}
+.sys-crumb a:hover{color:var(--sys-ink);text-decoration:underline;text-underline-offset:3px}
+.sys-crumb [data-co]{display:inline-flex;align-items:center;gap:7px;color:var(--sys-ink);font-weight:600}
+.sys-crumb [data-co]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--co);box-shadow:0 0 0 3px var(--co-soft)}
+.sys-crumb [aria-current]{color:var(--sys-ink);font-weight:600}
+.sys-crumb-aside{flex-shrink:0;font:500 11.5px/1 var(--sys-mono);color:var(--sys-mute);letter-spacing:.02em}
+
+/* ── 5e · page sub-nav (a page's own section links, under the frame) ─────── */
+/* Replaces every concept page's private header: page name + section anchors +
+   one local CTA. Sticky under the top bar; Frame.mount adds scroll-spy.        */
+.sys-subnav{position:sticky;top:var(--sys-top-h);z-index:70;background:var(--sys-top-bg);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--sys-line);font-family:var(--sys-font)}
+.sys-subnav-in{max-width:var(--sys-wrap);margin:0 auto;padding:0 var(--sys-gut);height:48px;display:flex;align-items:center;gap:var(--sys-sp-4)}
+.sys-subnav-title{display:inline-flex;align-items:center;gap:8px;flex-shrink:0;font-weight:700;font-size:14.5px;letter-spacing:-.01em;color:var(--sys-ink);text-decoration:none;white-space:nowrap}
+.sys-subnav-title::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--co,var(--sys-brand));flex-shrink:0}
+.sys-subnav-title>:is(svg,img,[class*="-mark"],[class*="logo"]){display:none}   /* dot-only title: UNIFIED.md §3a */
+.sys-subnav-links{display:flex;align-items:center;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.sys-subnav-links::-webkit-scrollbar{display:none}
+.sys-subnav-links a{display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:var(--sys-r-pill);font:500 13.5px/1 var(--sys-font);color:var(--sys-ink-2);text-decoration:none;white-space:nowrap;transition:background var(--sys-t),color var(--sys-t)}
+.sys-subnav-links a:hover{background:var(--sys-bg-3);color:var(--sys-ink)}
+.sys-subnav-links a[aria-current]{background:var(--co-soft);color:var(--co-ink);font-weight:600}
+.sys-subnav-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+/* the crumb's parent, folded in before the title: "Concepts / Punctual Pros" */
+.sys-subnav-up{flex-shrink:1;min-width:0;max-width:200px;margin-right:calc(10px - var(--sys-sp-4));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px/1.2 var(--sys-font);color:var(--sys-mute);text-decoration:none}
+.sys-subnav-up::after{content:"/";margin-left:10px;color:var(--sys-mute-2)}
+.sys-subnav-up:hover{color:var(--sys-ink)}
+
+/* ── 6a · hero ────────────────────────────────────────────────────────────── */
+.sys-hero{position:relative;padding:clamp(48px,8vw,104px) 0 clamp(40px,5vw,64px);overflow:hidden}
+.sys-hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(55% 55% at 22% 30%,color-mix(in srgb,var(--sys-orange) 13%,transparent),transparent 70%),
+  radial-gradient(40% 45% at 82% 24%,color-mix(in srgb,var(--sys-violet) 10%,transparent),transparent 70%),
+  radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--sys-ink) 9%,transparent) 1px,transparent 1.4px) 0 0/22px 22px;
+  -webkit-mask-image:linear-gradient(to bottom,#000 50%,transparent);mask-image:linear-gradient(to bottom,#000 50%,transparent)}
+[data-co] .sys-hero::before,.sys-hero[data-co]::before{background:
+  radial-gradient(55% 55% at 22% 30%,color-mix(in srgb,var(--co) 16%,transparent),transparent 70%),
+  radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--sys-ink) 9%,transparent) 1px,transparent 1.4px) 0 0/22px 22px}
+.sys-hero>*{position:relative}
+.sys-eyebrow{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 13px 6px 11px;border:1px solid var(--sys-line-2);border-radius:var(--sys-r-pill);background:color-mix(in srgb,var(--sys-surface) 72%,transparent);box-shadow:var(--sys-sh-1);font:500 12px/1.3 var(--sys-mono);color:var(--sys-ink-2)}
+.sys-eyebrow b{color:var(--sys-ink);font-weight:600}
+.sys-eyebrow .sys-dot{background:var(--co)}
+.sys-h1{margin-top:var(--sys-sp-5);font-size:var(--sys-fs-3xl);font-weight:800;line-height:1.02;letter-spacing:var(--sys-tr-head);max-width:18ch;text-wrap:balance}
+.sys-h1--display{font-size:var(--sys-fs-display);line-height:.95;letter-spacing:var(--sys-tr-display)}
+.sys-hero .sys-lead{margin-top:var(--sys-sp-5);font-size:var(--sys-fs-lg);max-width:60ch}
+.sys-actions{display:flex;flex-wrap:wrap;gap:var(--sys-sp-3);margin-top:var(--sys-sp-6)}
+.sys-hero--center{text-align:center}
+.sys-hero--center .sys-h1,.sys-hero--center .sys-lead{margin-left:auto;margin-right:auto}
+.sys-hero--center .sys-actions{justify-content:center}
+.sys-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:clamp(32px,5vw,56px);background:var(--sys-line);border:1px solid var(--sys-line);border-radius:var(--sys-r);overflow:hidden;box-shadow:var(--sys-sh-1)}
+.sys-kpis>.sys-kpi{background:var(--sys-surface);border:0;border-radius:0;box-shadow:none}
+/* two columns below 720px: an odd last tile takes the whole row instead of leaving an empty cell */
+@media (max-width:719.98px){.sys-kpis>.sys-kpi:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* ── 6b · section ─────────────────────────────────────────────────────────── */
+.sys-section{padding:var(--sys-section-y) 0}
+.sys-section+.sys-section{border-top:1px solid var(--sys-line)}
+.sys-section--alt{background:var(--sys-bg-2);border-top:1px solid var(--sys-line);border-bottom:1px solid var(--sys-line)}
+.sys-section--alt+.sys-section{border-top:0}
+.sys-section--tight{padding:calc(var(--sys-section-y) * .6) 0}
+.sys-section-head{max-width:880px;margin-bottom:var(--sys-head-gap)}
+.sys-section-head--row{max-width:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:var(--sys-sp-5)}
+.sys-kicker{display:flex;align-items:center;gap:10px;margin-bottom:var(--sys-sp-4);font:600 var(--sys-fs-xs)/1 var(--sys-mono);letter-spacing:var(--sys-tr-label);text-transform:uppercase;color:var(--co-ink)}
+.sys-kicker::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--sys-grad);flex-shrink:0}
+[data-co] .sys-kicker::before,.sys-kicker[data-co]::before{background:var(--co)}
+.sys-h2{font-size:var(--sys-fs-2xl);font-weight:800;line-height:1.06;letter-spacing:var(--sys-tr-head);text-wrap:balance}
+.sys-h3{font-size:var(--sys-fs-xl);font-weight:700;line-height:var(--sys-lh-snug);letter-spacing:var(--sys-tr-title)}
+.sys-lead{margin-top:var(--sys-sp-4);max-width:62ch;font-size:clamp(16px,1.5vw,18.5px);line-height:1.6;color:var(--sys-ink-2)}
+.sys-src{margin-top:var(--sys-sp-4);font:500 var(--sys-fs-xs)/1.55 var(--sys-mono);color:var(--sys-mute)}
+.sys-src b{font-weight:600;color:var(--sys-ink-2)}
+.sys-src a{color:inherit;text-underline-offset:2px}
+.sys-link{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--sys-ink);text-decoration:none;border-bottom:1px solid var(--sys-line-2);padding-bottom:2px}
+.sys-link:hover{border-color:var(--sys-ink)}
+
+/* ── 6c · grid (mobile-first) ─────────────────────────────────────────────── */
+.sys-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sys-gap)}
+.sys-grid>*{min-width:0}
+.sys-grid--gap-lg{--sys-gap:24px}
+
+/* ── 6d · card ────────────────────────────────────────────────────────────── */
+.sys-card{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;padding:clamp(18px,2vw,24px);background:var(--sys-surface);border:1px solid var(--sys-line);border-radius:var(--sys-r);box-shadow:var(--sys-sh-1);color:var(--sys-ink);text-decoration:none;transition:transform .25s var(--sys-ease),box-shadow .25s var(--sys-ease),border-color .25s}
+a.sys-card:hover,.sys-card--link:hover{transform:translateY(-3px);box-shadow:var(--sys-sh-2);border-color:var(--sys-line-2)}
+.sys-card[data-co]{overflow:hidden}
+.sys-card[data-co]::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--co)}
+.sys-card--flat{box-shadow:none;background:var(--sys-surface-2)}
+.sys-card--feature{padding:clamp(22px,3vw,36px);border-radius:var(--sys-r-lg)}
+.sys-card-label{display:flex;align-items:center;gap:8px;font:600 var(--sys-fs-2xs)/1.2 var(--sys-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sys-mute)}
+.sys-card-label .sys-dot{border-radius:3px}
+.sys-card-title{font-size:clamp(18px,1.6vw,20px);font-weight:700;line-height:1.3;letter-spacing:var(--sys-tr-title);color:var(--sys-ink)}
+.sys-card-body{font-size:14.5px;line-height:1.55;color:var(--sys-ink-2)}
+.sys-card-body p+p{margin-top:8px}
+.sys-card-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:14px;color:var(--sys-ink-2)}
+.sys-card-list li{position:relative;padding-left:16px}
+.sys-card-list li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:2px;background:var(--co)}
+.sys-card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sys-sp-3);margin-top:auto;padding-top:var(--sys-sp-4);border-top:1px dashed var(--sys-line-2);font-size:13.5px}
+.sys-card-foot a{font-weight:600;color:var(--sys-ink-2);text-decoration:none}
+.sys-card-foot a:hover{color:var(--sys-ink);text-decoration:underline;text-underline-offset:3px}
+
+/* ── 6e · KPI ─────────────────────────────────────────────────────────────── */
+.sys-kpi{display:flex;flex-direction:column;gap:8px;min-width:0;padding:18px 20px;background:var(--sys-surface);border:1px solid var(--sys-line);border-radius:var(--sys-r);box-shadow:var(--sys-sh-1)}
+.sys-kpi-label{font:600 var(--sys-fs-2xs)/1.3 var(--sys-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sys-mute)}
+.sys-kpi-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;font:600 clamp(24px,2.6vw,34px)/1.05 var(--sys-mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--sys-ink)}
+.sys-kpi-value small{font-size:.5em;letter-spacing:0;color:var(--sys-mute);font-weight:500}
+.sys-kpi-sub{font-size:13px;line-height:1.45;color:var(--sys-mute)}
+.sys-delta{font:600 12px/1 var(--sys-mono);letter-spacing:0}
+.sys-delta--up{color:var(--sys-good)} .sys-delta--down{color:var(--sys-bad)}
+.sys-kpi[data-co]{border-top:3px solid var(--co)}
+
+/* ── 6f · table ───────────────────────────────────────────────────────────── */
+.sys-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--sys-surface);border:1px solid var(--sys-line);border-radius:var(--sys-r);box-shadow:var(--sys-sh-1)}
+.sys-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;color:var(--sys-ink-2)}
+.sys-table th{position:sticky;top:0;text-align:left;padding:11px 16px;background:var(--sys-bg-2);border-bottom:1px solid var(--sys-line);font:600 var(--sys-fs-2xs)/1.3 var(--sys-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--sys-mute);white-space:nowrap}
+.sys-table td{padding:12px 16px;border-bottom:1px solid var(--sys-line);vertical-align:top}
+.sys-table tbody tr:last-child td{border-bottom:0}
+.sys-table tbody tr:hover td{background:var(--sys-surface-2)}
+.sys-table td:first-child{color:var(--sys-ink);font-weight:500}
+.sys-table .sys-n,.sys-table th.sys-n{text-align:right;font-family:var(--sys-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sys-table caption{caption-side:bottom;text-align:left;padding:12px 16px;border-top:1px solid var(--sys-line);font:500 var(--sys-fs-xs)/1.5 var(--sys-mono);color:var(--sys-mute)}
+
+/* ── 6g · note / callout ──────────────────────────────────────────────────── */
+.sys-note{--n:var(--sys-mute);display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--sys-line);border-left:3px solid var(--n);border-radius:var(--sys-r-sm);background:color-mix(in srgb,var(--n) 6%,var(--sys-surface));font-size:14px;line-height:1.55;color:var(--sys-ink-2)}
+.sys-note b,.sys-note-title{color:var(--sys-ink);font-weight:600}
+.sys-note--info{--n:var(--sys-info)} .sys-note--warn{--n:var(--sys-warn)} .sys-note--good{--n:var(--sys-good)} .sys-note--bad{--n:var(--sys-bad)}
+.sys-note--co{--n:var(--co)}
+.sys-note-ico{flex-shrink:0;width:18px;height:18px;margin-top:1px;color:var(--n)}
+
+/* ── 6h · estimate badge ──────────────────────────────────────────────────── */
+.sys-est{display:inline-flex;align-items:center;margin-left:.35em;padding:3px 6px;border-radius:var(--sys-r-pill);vertical-align:.12em;font:600 11px/1 var(--sys-mono);letter-spacing:.03em;white-space:nowrap;color:var(--sys-warn-ink);background:color-mix(in srgb,var(--sys-warn) 12%,transparent);border:1px solid color-mix(in srgb,var(--sys-warn) 32%,transparent)}
+.sys-est--illus{color:var(--sys-info-ink);background:color-mix(in srgb,var(--sys-info) 10%,transparent);border-color:color-mix(in srgb,var(--sys-info) 30%,transparent)}
+.sys-est--live{color:var(--sys-good-ink);background:color-mix(in srgb,var(--sys-good) 10%,transparent);border-color:color-mix(in srgb,var(--sys-good) 30%,transparent)}
+.sys-kpi-value .sys-est{font-size:11px;letter-spacing:.03em}
+
+/* ── 6i · chips ───────────────────────────────────────────────────────────── */
+.sys-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sys-chip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:var(--sys-r-pill);border:1px solid var(--sys-line-2);background:var(--sys-surface);font:500 13px/1.2 var(--sys-font);color:var(--sys-ink-2);text-decoration:none;white-space:nowrap}
+.sys-chip[data-co]::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--co)}
+button.sys-chip,a.sys-chip{cursor:pointer;transition:border-color var(--sys-t),color var(--sys-t),background var(--sys-t)}
+button.sys-chip:hover,a.sys-chip:hover{border-color:var(--sys-ink);color:var(--sys-ink)}
+.sys-chip[aria-pressed="true"],.sys-chip[aria-current]{background:var(--sys-ink);border-color:var(--sys-ink);color:var(--sys-on-ink)}
+button.sys-chip[aria-pressed="true"]:hover,a.sys-chip[aria-current]:hover{background:var(--sys-ink);border-color:var(--sys-ink);color:var(--sys-on-ink)}   /* a picked chip stays readable under hover and after a tap */
+.sys-chip--soft{border-color:transparent;background:var(--co-soft);color:var(--co-ink);font-weight:600}
+/* status chips: same hues as notes and est. badges; status only (§6) */
+.sys-chip--good{--s:var(--sys-good);--s-ink:var(--sys-good-ink)} .sys-chip--warn{--s:var(--sys-warn);--s-ink:var(--sys-warn-ink)} .sys-chip--bad{--s:var(--sys-bad);--s-ink:var(--sys-bad-ink)} .sys-chip--info{--s:var(--sys-info);--s-ink:var(--sys-info-ink)}
+:is(.sys-chip--good,.sys-chip--warn,.sys-chip--bad,.sys-chip--info){border-color:color-mix(in srgb,var(--s) 32%,transparent);background:color-mix(in srgb,var(--s) 10%,var(--sys-surface));color:var(--s-ink);font-weight:600}
+:is(.sys-chip--good,.sys-chip--warn,.sys-chip--bad,.sys-chip--info)::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+:is(.sys-chip--good,.sys-chip--warn,.sys-chip--bad,.sys-chip--info)[data-co]::before{background:currentColor}
+
+/* ── 6j · buttons ─────────────────────────────────────────────────────────── */
+.sys-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:var(--sys-r-pill);border:1px solid transparent;font:600 15px/1 var(--sys-font);letter-spacing:-.01em;text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform var(--sys-t) var(--sys-ease),box-shadow var(--sys-t) var(--sys-ease),background var(--sys-t),border-color var(--sys-t),color var(--sys-t)}
+.sys-btn svg{width:14px;height:14px;flex-shrink:0}
+.sys-btn--primary{background:var(--sys-ink);color:var(--sys-on-ink)}
+.sys-btn--primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px -10px color-mix(in srgb,var(--sys-ink) 60%,transparent)}
+.sys-btn--secondary{background:var(--sys-surface);color:var(--sys-ink);border-color:var(--sys-line-2)}
+.sys-btn--secondary:hover{border-color:var(--sys-ink)}
+.sys-btn--ghost{background:transparent;color:var(--sys-ink-2)}
+.sys-btn--ghost:hover{background:var(--sys-bg-3);color:var(--sys-ink)}
+.sys-btn--accent{background:var(--sys-grad);background-size:140% 100%;color:#fff}
+.sys-btn--accent:hover{background-position:100% 0;transform:translateY(-1px);box-shadow:0 14px 30px -12px rgba(226,83,63,.6)}
+.sys-btn--co{background:var(--co);color:#fff}
+.sys-btn--co:hover{transform:translateY(-1px);box-shadow:0 12px 26px -12px var(--co)}
+.sys-btn--sm{min-height:36px;padding:0 14px;font-size:13.5px}
+.sys-btn--lg{min-height:52px;padding:0 26px;font-size:16px}
+.sys-btn--block{width:100%}
+.sys-btn[disabled],.sys-btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+
+/* ── 6k · CTA strip ───────────────────────────────────────────────────────── */
+.sys-cta{padding:clamp(40px,6vw,72px) 0}
+.sys-cta-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sys-sp-5) var(--sys-sp-6);padding:clamp(24px,4vw,44px);border:1px solid var(--sys-line);border-radius:var(--sys-r-lg);background:var(--sys-grad-soft),var(--sys-surface);box-shadow:var(--sys-sh-2)}
+.sys-cta-copy{flex:1 1 420px;min-width:0}
+.sys-cta h2{font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.1;letter-spacing:var(--sys-tr-head);text-wrap:balance}
+.sys-cta p{margin-top:10px;font-size:16px;color:var(--sys-ink-2);max-width:56ch}
+.sys-cta .sys-actions{margin-top:0}
+
+/* ── 6l · footer ──────────────────────────────────────────────────────────── */
+.sys-footer{background:var(--sys-footer-bg);color:var(--sys-footer-fg);padding:56px 0 28px;font:400 14px/1.55 var(--sys-font)}
+/* the brand line, then one row of six links (frame.js footerHTML); the row drops under the brand when it does not fit beside it */
+.sys-footer-grid{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:24px 48px}
+.sys-footer-brand{flex:1 1 320px;min-width:0}
+.sys-footer-brand .sys-brand{color:#fff}
+.sys-footer-brand .sys-brand-sub{color:var(--sys-footer-mute)}
+.sys-footer-brand p{margin-top:14px;max-width:440px}
+.sys-footer-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 26px;min-width:0}
+.sys-footer-row a{display:inline-flex;align-items:center;min-height:36px;font-weight:600;letter-spacing:-.01em;color:#fff;text-decoration:none}
+.sys-footer-row a:hover{text-decoration:underline;text-underline-offset:3px}
+@media (pointer:coarse){.sys-footer-row a{min-height:44px}}
+.sys-footer-legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:44px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;color:var(--sys-footer-mute)}
+.sys-footer-legal p:first-child{max-width:820px;line-height:1.6}
+.sys-footer-legal .sys-mono{white-space:nowrap}
+
+/* ── 6m · prose ───────────────────────────────────────────────────────────── */
+.sys-prose{max-width:68ch;font-size:var(--sys-fs-md);line-height:1.7;color:var(--sys-ink-2)}
+.sys-prose>*+*{margin-top:1em}
+.sys-prose h2{margin-top:1.8em;font-size:clamp(22px,2.4vw,28px);font-weight:800;line-height:1.15;letter-spacing:-.03em;color:var(--sys-ink)}
+.sys-prose h3{margin-top:1.5em;font-size:19px;font-weight:700;line-height:1.3;letter-spacing:-.015em;color:var(--sys-ink)}
+.sys-prose a{color:var(--sys-ink);text-decoration:underline;text-decoration-color:var(--sys-line-2);text-underline-offset:3px}
+.sys-prose a:hover{text-decoration-color:var(--sys-ink)}
+.sys-prose ul,.sys-prose ol{padding-left:1.3em}
+.sys-prose li+li{margin-top:.35em}
+.sys-prose strong{color:var(--sys-ink)}
+.sys-prose blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--co);color:var(--sys-ink);font-weight:500}
+.sys-prose code{font:500 .86em var(--sys-mono);background:var(--sys-bg-3);padding:.1em .4em;border-radius:var(--sys-r-xs)}
+.sys-prose hr{border:0;height:1px;background:var(--sys-line);margin:2em 0}
+
+/* ── 6n · before and after compare (concept pages; UNIFIED.md §3) ─────────── */
+/* Two columns (Before: the site today, After: the concept), each shot in a
+   device frame that scrolls. A radio pair switches desktop and phone with no
+   script; the hidden shots stay unloaded (loading="lazy").                    */
+.sys-compare-seg{display:inline-flex;gap:2px;max-width:calc(100% - 64px);margin:0 0 var(--sys-sp-5);padding:3px;border:1px solid var(--sys-line-2);border-radius:var(--sys-r-pill);background:var(--sys-surface);box-shadow:var(--sys-sh-1);min-inline-size:0}
+.sys-compare-seg input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.sys-compare-seg label{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:var(--sys-r-pill);font:600 13.5px/1 var(--sys-font);color:var(--sys-ink-2);cursor:pointer;white-space:nowrap;transition:background var(--sys-t),color var(--sys-t)}
+.sys-compare-seg input:checked+label{background:var(--sys-ink);color:var(--sys-on-ink)}
+.sys-compare-seg input:focus-visible+label{outline:2px solid var(--sys-focus);outline-offset:2px}
+.sys-compare-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sys-sp-6) var(--sys-sp-5)}
+.sys-compare-col{display:flex;flex-direction:column;gap:var(--sys-sp-3);min-width:0;margin:0}
+.sys-compare-tag{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 var(--sys-fs-2xs)/1.2 var(--sys-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sys-mute)}
+.sys-compare-tag b{padding:5px 10px;border-radius:var(--sys-r-pill);background:var(--sys-bg-3);color:var(--sys-ink);font-weight:600}
+.sys-compare-col--after .sys-compare-tag b{background:var(--co-soft);color:var(--co-ink)}
+.sys-compare-dev{position:relative;overflow:hidden;border:1px solid var(--sys-line-2);border-radius:12px;background:var(--sys-surface);box-shadow:var(--sys-sh-2)}
+.sys-compare-bar{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-bottom:1px solid var(--sys-line);background:var(--sys-bg-2);font:500 11.5px/1 var(--sys-mono);color:var(--sys-mute)}
+.sys-compare-bar i{flex-shrink:0;width:9px;height:9px;border-radius:50%;background:var(--sys-line-2)}
+.sys-compare-bar span{min-width:0;margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sys-compare-screen{aspect-ratio:var(--sys-compare-ratio,16/10);overflow-x:hidden;overflow-y:auto;background:var(--sys-bg-2)}
+.sys-compare-screen img{display:block;width:100%;max-width:100%;height:auto}
+.sys-compare-dev--phone{display:none;width:min(100%,264px);margin:0 auto;padding:9px;border-color:#171e17;border-radius:38px;background:#171e17}
+.sys-compare-dev--phone .sys-compare-screen{--sys-compare-ratio:390/844;border-radius:29px}
+[data-sys-theme="dark"] .sys-compare-dev--phone{border-color:var(--sys-line-2)}
+.sys-compare:has(input[value="phone"]:checked) .sys-compare-dev--desktop:not(.sys-compare-dev--keep){display:none}
+.sys-compare:has(input[value="phone"]:checked) .sys-compare-dev--phone{display:block}
+.sys-compare-phone-note{display:none}
+.sys-compare:has(input[value="phone"]:checked) .sys-compare-phone-note{display:block}
+.sys-compare-cap{font-size:13.5px;line-height:1.5;color:var(--sys-mute)}
+.sys-compare-cap b{color:var(--sys-ink-2);font-weight:600}
+.sys-compare-changes{margin-top:var(--sys-sp-7)}
+.sys-compare-list{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sys-sp-3);margin:var(--sys-sp-4) 0 0;padding:0}
+.sys-compare-list li{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:14px 16px 14px 32px;border:1px solid var(--sys-line);border-radius:var(--sys-r-sm);background:var(--sys-surface);font-size:14.5px;line-height:1.55;color:var(--sys-ink-2)}
+.sys-compare-list li::before{content:"";position:absolute;left:14px;top:21px;width:7px;height:7px;border-radius:2px;background:var(--co)}
+.sys-compare-list b{color:var(--sys-ink);font-weight:600}
+.sys-compare-num{font:600 13px/1.45 var(--sys-mono);font-variant-numeric:tabular-nums;color:var(--sys-ink)}
+@media (min-width:720px){
+  .sys-compare-grid,.sys-compare-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sys-compare-seg{max-width:none}
+}
+
+/* ── 6o · dialog (native <dialog>; UNIFIED.md §3) ─────────────────────────── */
+/* <dialog class="sys-dialog" aria-labelledby="…">, opened with showModal(): the
+   browser's top layer gives the focus trap, Escape and ::backdrop. Surface is
+   the card recipe; a bottom sheet at ≤560px. Initial focus on the h2
+   (tabindex="-1"); the page returns focus to the opener on close. The action
+   row stays in reach while the body scrolls. The backdrop's first declaration
+   and the var() fallback are literal because older iOS Safari does not pass
+   custom properties into ::backdrop.                                          */
+.sys-dialog{--sys-dialog-pb:var(--sys-sp-5);width:min(520px,calc(100vw - 2 * var(--sys-gut)));max-width:none;max-height:calc(100dvh - 48px);margin:auto;padding:var(--sys-sp-5) var(--sys-sp-5) var(--sys-dialog-pb);overflow:auto;overscroll-behavior:contain;background:var(--sys-surface);color:var(--sys-ink);border:1px solid var(--sys-line);border-radius:var(--sys-r-lg);box-shadow:var(--sys-sh-3);font:400 var(--sys-fs-base)/var(--sys-lh-body) var(--sys-font)}
+.sys-dialog[open]{display:flex;flex-direction:column;gap:var(--sys-sp-3)}
+.sys-dialog::backdrop{background:rgba(12,17,13,.36);background:color-mix(in srgb,var(--sys-ink,#0a0e16) 28%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sys-dialog :where(h2,h3)[tabindex="-1"]:focus{outline:none}
+.sys-dialog :where(h2,h3)[tabindex="-1"]:focus-visible{outline:2px solid var(--sys-focus);outline-offset:2px}
+.sys-dialog .sys-actions{position:sticky;bottom:calc(-1 * var(--sys-dialog-pb));z-index:1;margin:var(--sys-sp-2) 0 calc(-1 * var(--sys-dialog-pb));padding:var(--sys-sp-3) 0 var(--sys-dialog-pb);background:var(--sys-surface)}
+@media (max-width:560px){
+  .sys-dialog{--sys-dialog-pb:calc(var(--sys-sp-5) + env(safe-area-inset-bottom,0px));margin:auto 0 0;width:100%;max-width:none;max-height:calc(100dvh - 24px);border-bottom:0;border-radius:var(--sys-r-lg) var(--sys-r-lg) 0 0}
+  .sys-dialog .sys-actions .sys-btn{flex:1 1 100%}
+}
+
+/* ── 6p · closed section (<details class="sys-fold">) ─────────────────────── */
+/* One disclosure look for every page and the portal: a bar on surface-2 with a
+   7px chevron first, then the title (<b>) and one line (<span>). The portal's
+   older section names share it (assets/app.css adds their spacing only).      */
+.sys-fold{border:1px solid var(--sys-line);border-radius:var(--sys-r-sm);background:var(--sys-surface-2)}
+.sys-fold>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;cursor:pointer;list-style:none;font-size:var(--sys-fs-sm);color:var(--sys-ink-2)}
+.sys-fold>summary::-webkit-details-marker{display:none}
+.sys-fold>summary::before{content:"";flex-shrink:0;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform var(--sys-t)}
+.sys-fold[open]>summary::before{transform:rotate(45deg)}
+.sys-fold>summary b{flex-shrink:0;font-weight:600;color:var(--sys-ink)}
+.sys-fold>summary span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sys-mute)}
+.sys-fold>summary:hover b{text-decoration:underline;text-underline-offset:3px}
+.sys-fold>summary~*{margin-left:14px;margin-right:14px}
+.sys-fold>summary~:last-child{margin-bottom:14px}
+/* the portal's older section names (built before .sys-fold): the same bar and chevron; each module's CSS sets their
+   spacing (CET and Punctual Pros draw the bar on the summary itself) */
+:is(.ma-how,.cs-drawer,.pe-more){border:1px solid var(--sys-line);border-radius:var(--sys-r-sm);background:var(--sys-surface-2)}
+:is(.ma-how,.cet-fold,.pp-fold,.cs-drawer,.pe-more)>summary{display:flex;align-items:center;cursor:pointer;list-style:none;font-size:var(--sys-fs-sm)}
+:is(.ma-how,.cet-fold,.pp-fold,.cs-drawer,.pe-more)>summary::-webkit-details-marker{display:none}
+:is(.ma-how,.cet-fold,.pp-fold,.cs-drawer,.pe-more)>summary::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform var(--sys-t)}
+:is(.ma-how,.cet-fold,.pp-fold,.cs-drawer,.pe-more)[open]>summary::before{transform:rotate(45deg)}
+
+/* ── 6q · command home: band, ask box, figures, attention rows, tiles, hold bar, day strip ── */
+/* The home's first block (modules/home.js) is a dark island: data-sys-theme="dark" on the element, so every token inside
+   resolves dark in both themes. It holds a mono kicker, one display headline (the only place the display face is used,
+   never under 28px), one quiet line, the ask box with its prompts, up to three figures and one ranked list where every
+   row has the same shape. Depth comes from lighter washes, not borders. Below it: status tiles in the fixed company
+   order, the day strip, and a sticky ask pill that shows once the band's ask box has scrolled away. CSS imagery only. */
+.sys-command[data-sys-theme]{position:relative;isolation:isolate;container:sys-command/inline-size;display:flex;flex-direction:column;gap:18px;padding:clamp(20px,2.6vw,36px) clamp(20px,3vw,40px);border-radius:var(--sys-r-xl);background:var(--sys-cmd-bg);color:var(--sys-ink);overflow:hidden}
+:root[data-sys-theme="dark"]:not([data-theme="light"]) .sys-command[data-sys-theme]{box-shadow:inset 0 0 0 1px var(--sys-cmd-line)}
+/* light from the top-right corner and a warm floor, CSS only */
+.sys-command::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(110% 90% at 100% 0%,var(--sys-cmd-glow-1),transparent 55%),radial-gradient(70% 60% at 0% 100%,var(--sys-cmd-glow-2),transparent 60%)}
+/* the constellation: one star per company in its accent, quiet decoration (aria-hidden SVG, lines in currentColor). It shows
+   only on a band 760px wide or more, in the top-right corner, and the head keeps clear of it, so it never touches text. */
+.sys-command-mark{display:none;position:absolute;top:clamp(20px,2.6vw,36px);right:clamp(20px,3vw,40px);z-index:-1;width:var(--sys-cmd-mark,120px);height:auto;color:var(--sys-ink);opacity:.6;pointer-events:none}
+@container sys-command (min-width:760px){
+  .sys-command-head{--sys-cmd-mark:clamp(72px,11cqi,136px);padding-right:calc(var(--sys-cmd-mark) + 16px)}
+  .sys-command-mark{--sys-cmd-mark:clamp(72px,11cqi,136px);display:block}
+  .sys-command-head>.sys-display{font-size:var(--sys-fs-command-marked)}
+}
+.sys-command-head{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sys-command-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;font:600 var(--sys-fs-xs)/1.3 var(--sys-mono);letter-spacing:var(--sys-tr-label);text-transform:uppercase;color:var(--sys-ink-2)}
+.sys-command-kicker .sys-dot{background:var(--sys-good);box-shadow:0 0 0 4px color-mix(in srgb,var(--sys-good) 22%,transparent)}
+.sys-display{margin:0;font:400 var(--sys-fs-command)/1.02 var(--sys-font-display);letter-spacing:var(--sys-tr-command);color:var(--sys-ink);text-wrap:balance}
+/* numerals in the headline are set in the sans: the display face's 1 reads as a lowercase l */
+.sys-display-num{font-family:var(--sys-font);font-weight:400;font-size:.84em;letter-spacing:-.04em}
+.sys-command-lead{margin:0;max-width:62ch;font-size:var(--sys-fs-base);line-height:1.5;color:var(--sys-ink-2)}
+
+/* the ask box: a pill with a round send button (a form with one text field). On the band it is a lighter wash. */
+.sys-askbox{display:flex;align-items:center;gap:var(--sys-sp-2);min-height:60px;padding:6px 6px 6px 22px;border:1px solid var(--sys-line-2);border-radius:var(--sys-r-pill);background:var(--sys-surface);box-shadow:var(--sys-sh-2);color:var(--sys-ink);font:400 var(--sys-fs-base)/1.2 var(--sys-font)}
+.sys-askbox:has(:focus-visible){outline:2px solid var(--sys-focus);outline-offset:3px}
+.sys-askbox input{flex:1 1 auto;min-width:0;height:46px;margin:0;padding:0;border:0;background:transparent;color:var(--sys-ink);font:inherit;outline:none}
+.sys-askbox input:is(:focus,:focus-visible){outline:none;box-shadow:none}   /* the ring is the pill's (:has above), never a second one inside */
+.sys-askbox input::placeholder{color:var(--sys-mute);opacity:1}
+.sys-command .sys-askbox{background:var(--sys-cmd-field);border-color:var(--sys-cmd-field-line);box-shadow:none}
+.sys-send{display:inline-grid;place-items:center;flex-shrink:0;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:50%;background:var(--sys-ink);color:var(--sys-on-ink);cursor:pointer;transition:transform var(--sys-t) var(--sys-ease)}
+.sys-send svg{width:18px;height:18px}
+.sys-send:hover{transform:translateY(-1px)}
+.sys-send:focus-visible{outline:2px solid var(--sys-focus);outline-offset:2px}
+.sys-command-ask{display:flex;flex-direction:column;gap:var(--sys-sp-3);min-width:0}
+.sys-command-ask>.sys-askbox{max-width:800px}
+.sys-prompts{display:flex;flex-wrap:wrap;gap:var(--sys-sp-2)}
+.sys-prompts .sys-chip{min-height:36px;padding:0 14px;font-size:var(--sys-fs-sm);white-space:normal;text-align:left}
+.sys-command .sys-prompts .sys-chip{border-color:var(--sys-cmd-line);background:var(--sys-cmd-panel);color:var(--sys-ink-2)}
+.sys-command .sys-prompts .sys-chip:hover{border-color:var(--sys-ink-2);color:var(--sys-ink)}
+/* the role's own question: first, in the brand's warm tone, with an arrow */
+.sys-prompts .sys-chip--sig,.sys-command .sys-prompts .sys-chip--sig{border-color:color-mix(in srgb,var(--sys-brand) 55%,transparent);background:color-mix(in srgb,var(--sys-brand) 14%,transparent);color:var(--sys-ink);font-weight:600}
+.sys-chip--sig svg{flex-shrink:0;width:14px;height:14px;color:var(--sys-brand)}
+/* the sticky ask pill: the same pill as a button, at the bottom of the home column, shown (data-show) only while no
+   other ask box is in view. It sits in the flow at the end, so it never covers the last line. */
+.sys-askbar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;align-self:center;width:min(100%,600px);margin:var(--sys-sp-2) 0 0;text-align:left;cursor:pointer;color:var(--sys-mute);transition:opacity var(--sys-t),transform var(--sys-t) var(--sys-ease),visibility var(--sys-t)}
+.sys-askbar>span:first-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sys-askbar:hover{border-color:var(--sys-ink)}
+.sys-askbar:focus-visible{outline:2px solid var(--sys-focus);outline-offset:3px}
+.sys-askbar:not([data-show]){visibility:hidden;opacity:0;transform:translateY(8px);pointer-events:none}
+
+/* the band's figures and its list: stacked; on a band 840px wide or more, the figures make a column beside the list, each
+   one compact (label and number on one line, the line under them), so the tiles below reach the first screen */
+.sys-command-grid{display:flex;flex-direction:column;gap:18px;min-width:0}
+@container sys-command (min-width:840px){
+  .sys-command-grid:has(>.sys-figs+.sys-attn .sys-attn-list){display:grid;grid-template-columns:minmax(232px,264px) minmax(0,1fr);gap:16px 20px;align-items:start}
+  .sys-command-grid:has(>.sys-figs+.sys-attn .sys-attn-list)>.sys-figs{grid-template-columns:minmax(0,1fr);margin-top:calc(var(--sys-fs-xs) * 1.3 + var(--sys-sp-3))}
+  .sys-command-grid:has(>.sys-figs+.sys-attn .sys-attn-list) .sys-fig{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px;padding:12px 16px}
+  .sys-command-grid:has(>.sys-figs+.sys-attn .sys-attn-list) .sys-fig-value{font-size:28px;justify-content:flex-end}
+  .sys-command-grid:has(>.sys-figs+.sys-attn .sys-attn-list) .sys-fig-sub{grid-column:1/-1}
+}
+
+/* figures: up to three numbers on lighter panels, no borders. Inter with tabular numerals. */
+.sys-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:var(--sys-sp-2)}
+.sys-fig{display:flex;flex-direction:column;gap:6px;min-width:0;padding:14px 16px;border-radius:var(--sys-r);background:var(--sys-cmd-panel)}
+.sys-figs--card .sys-fig{background:var(--sys-surface);border:1px solid var(--sys-line);box-shadow:var(--sys-sh-1)}
+.sys-fig-label{font:600 var(--sys-fs-xs)/1.3 var(--sys-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sys-mute)}
+.sys-fig-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;font:600 var(--sys-fs-fig)/1.05 var(--sys-font);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--sys-ink)}
+.sys-fig-value .sys-est,.sys-fig-label .sys-est,.sys-command .sys-est{margin-left:0;font-size:var(--sys-fs-xs);letter-spacing:.02em;text-transform:none}
+.sys-fig-sub{font-size:var(--sys-fs-sm);line-height:1.4;color:var(--sys-mute)}
+
+/* attention rows: one ranked list, one row shape. When | what, with its actions | status. The whole row opens the item
+   (its first button covers the row); the actions sit above that cover. */
+.sys-attn{display:flex;flex-direction:column;gap:var(--sys-sp-3);min-width:0}
+.sys-attn-title{margin:0;font:600 var(--sys-fs-xs)/1.3 var(--sys-mono);letter-spacing:var(--sys-tr-label);text-transform:uppercase;color:var(--sys-ink-2)}
+.sys-attn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sys-attn-list>li.is-more{display:none}
+.sys-attn-list.is-all>li.is-more{display:grid}
+/* the when column is as wide as the list's widest value (76px at least), the same on every row */
+@supports (grid-template-columns:subgrid){
+  .sys-attn-list{display:grid;grid-template-columns:minmax(76px,max-content) minmax(0,1fr) auto;row-gap:6px}
+  .sys-attn-list>.sys-attn-row{grid-column:1/-1;grid-template-columns:subgrid}
+}
+.sys-attn-row{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:var(--sys-sp-2) var(--sys-sp-4);min-height:64px;padding:8px 16px 8px 8px;border-radius:var(--sys-r);background:var(--sys-cmd-panel);transition:background var(--sys-t)}
+.sys-attn-row:hover{background:var(--sys-cmd-panel-2)}
+.sys-attn-row:has(.sys-attn-open:focus-visible){outline:2px solid var(--sys-focus);outline-offset:2px}
+.sys-attn-when{--s:var(--sys-mute);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;padding:4px 6px;border-radius:12px;background:var(--sys-cmd-panel);box-shadow:inset 3px 0 0 var(--s);font:600 19px/1 var(--sys-font);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--sys-ink);text-align:center}
+.sys-attn-when small{margin-top:4px;font:600 var(--sys-fs-xs)/1 var(--sys-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sys-ink-2)}
+.sys-attn-when--text{padding:4px 10px;font-size:var(--sys-fs-sm);line-height:1.2;letter-spacing:0;white-space:nowrap}
+.sys-attn-when[data-st="warn"]{--s:var(--sys-warn)} .sys-attn-when[data-st="info"]{--s:var(--sys-info)} .sys-attn-when[data-st="good"]{--s:var(--sys-good)} .sys-attn-when[data-st="bad"]{--s:var(--sys-bad)}
+.sys-attn-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.sys-attn-open{display:flex;align-items:center;gap:8px;max-width:100%;min-height:24px;margin:0;padding:0;border:0;background:none;color:var(--sys-ink);font:600 15.5px/1.3 var(--sys-font);letter-spacing:-.01em;text-align:left;text-decoration:none;cursor:pointer}
+.sys-attn-open::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.sys-attn-open:focus-visible{outline:none}
+.sys-attn-meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;min-width:0}
+.sys-attn-sub{font-size:var(--sys-fs-sm);line-height:1.4;color:var(--sys-mute)}
+.sys-attn-acts{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:0 16px}
+.sys-attn-acts>:is(a,button){display:inline-flex;align-items:center;min-height:28px;margin:0;padding:0;border:0;background:none;color:var(--sys-ink-2);font:500 var(--sys-fs-sm)/1.2 var(--sys-font);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--sys-ink-2) 40%,transparent);text-underline-offset:3px;cursor:pointer}
+.sys-attn-acts>:is(a,button):hover{color:var(--sys-ink);text-decoration-color:currentColor}
+.sys-attn-ask{font:600 var(--sys-fs-xs)/1.2 var(--sys-font);color:var(--sys-ink-2)}   /* "Ask →" on a row whose press asks the agent */
+.sys-attn-row:hover .sys-attn-ask{color:var(--sys-ink)}
+.sys-attn-row>.sys-chip{justify-self:end}
+.sys-attn>.sys-btn{align-self:flex-start}
+.sys-attn-quiet{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sys-sp-2) var(--sys-sp-4);margin:0;padding:2px 4px 0;font-size:var(--sys-fs-sm);line-height:1.4;color:var(--sys-ink-2)}
+.sys-attn-quiet a{color:inherit;text-underline-offset:3px}
+
+/* section heads below the band: a short sans heading, a quiet count or caption, and any toggle */
+.sys-sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sys-sp-2) var(--sys-sp-4);margin:0}
+.sys-sec-head h2{margin:0;font:700 var(--sys-fs-xl)/1.2 var(--sys-font);letter-spacing:var(--sys-tr-title);color:var(--sys-ink)}
+.sys-sec-head p{margin:0;font-size:var(--sys-fs-sm);color:var(--sys-mute)}
+
+/* status tiles: one company, one number, one bar, one status. A fixed order, so each company sits in the same place
+   every day; the attention list does the ranking. The whole tile is one link. .sys-tiles-box holds the tiles and their key
+   (under them) and is a size container: under 640px wide, beside the docked agent or on a phone, two columns. */
+.sys-tiles-box{container:sys-tiles/inline-size;display:flex;flex-direction:column;gap:var(--sys-sp-3);min-width:0}
+.sys-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sys-sp-3)}
+@container sys-tiles (max-width:639px){.sys-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sys-tile{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden;padding:18px 18px 16px;border:1px solid var(--sys-line);border-radius:var(--sys-r-lg);background:var(--sys-surface);box-shadow:var(--sys-sh-1);color:var(--sys-ink);text-decoration:none;transition:box-shadow var(--sys-t) var(--sys-ease),transform var(--sys-t) var(--sys-ease),border-color var(--sys-t)}
+.sys-tile::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--co)}   /* clipped by the tile's own corners */
+a.sys-tile:hover{border-color:var(--sys-line-2);box-shadow:var(--sys-sh-2);transform:translateY(-1px)}
+a.sys-tile:focus-visible{outline:2px solid var(--sys-focus);outline-offset:3px}
+.sys-tile-name{display:flex;align-items:center;gap:8px;min-width:0;font:600 15px/1.25 var(--sys-font)}
+.sys-tile-name>span:last-child{min-width:0;overflow-wrap:anywhere}
+.sys-tile-fig{display:flex;flex-direction:column;gap:4px}
+.sys-tile .sys-fig-value{font-size:clamp(20px,4.4cqi,28px);white-space:nowrap}
+.sys-tile>.sys-chip{align-self:flex-start;max-width:100%;margin-top:auto;white-space:normal}
+/* the parts of tiles side by side line up: each tile spans four rows of the grid, and a two-line label lifts its number
+   no higher than its neighbours' */
+@supports (grid-template-rows:subgrid){
+  .sys-tile{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:12px}
+  .sys-tile-fig{justify-content:flex-end}
+  .sys-tile>.sys-chip{align-self:end;justify-self:start}
+}
+/* the hold bar: years held on one shared 0–6 year scale. The hatched end is the exit window (4 years and up), the tick
+   the one exit to date. The same facts are in the text beside it. */
+.sys-hold{display:flex;flex-direction:column;gap:7px}
+.sys-hold-bar{position:relative;display:block;height:8px;border-radius:var(--sys-r-pill);background:var(--sys-hold-track)}
+.sys-hold-bar::before{content:"";position:absolute;top:0;bottom:0;left:66.667%;right:0;border-radius:0 999px 999px 0;background:repeating-linear-gradient(135deg,var(--sys-hold-zone) 0 1.5px,transparent 1.5px 4.5px);opacity:.8}
+.sys-hold-bar i{position:absolute;inset:0 auto 0 0;width:var(--v,0%);border-radius:inherit;background:var(--co)}
+.sys-hold-bar b{position:absolute;top:-3px;bottom:-3px;left:var(--m,61.67%);width:2px;margin-left:-1px;border-radius:1px;background:var(--sys-hold-mark)}
+.sys-hold-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font:500 var(--sys-fs-xs)/1.35 var(--sys-font);font-variant-numeric:tabular-nums;color:var(--sys-mute)}
+.sys-hold-meta>span{white-space:nowrap}
+.sys-hold-meta b{font-weight:600;color:var(--sys-ink-2)}
+.sys-hold-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:0;font-size:var(--sys-fs-xs);line-height:1.4;color:var(--sys-mute)}
+.sys-hold-key>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sys-hold-key i{position:relative;display:inline-block;width:24px;height:8px;border-radius:4px;background:var(--sys-hold-track)}
+.sys-hold-key i.is-zone::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(135deg,var(--sys-hold-zone) 0 1.5px,transparent 1.5px 4.5px);opacity:.8}
+.sys-hold-key i.is-mark{width:2px;height:14px;border-radius:1px;background:var(--sys-hold-mark)}
+
+/* the day strip: today's items as columns on wide screens, a list on phones (and with --list everywhere). Each item asks
+   the agent its own question. */
+.sys-day{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;border:1px solid var(--sys-line);border-radius:var(--sys-r-lg);background:var(--sys-line);overflow:hidden;box-shadow:var(--sys-sh-1)}
+.sys-day>li{display:flex;min-width:0}
+.sys-day-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex:1 1 auto;min-width:0;min-height:44px;margin:0;padding:14px 16px;border:0;background:var(--sys-surface);color:var(--sys-ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.sys-day-item:hover{background:var(--sys-surface-2)}
+.sys-day-item:focus-visible{outline:2px solid var(--sys-focus);outline-offset:-2px}
+.sys-day-item time{font:600 var(--sys-fs-xs)/1.25 var(--sys-mono);color:var(--sys-mute)}
+.sys-day-item b{font-weight:600;font-size:var(--sys-fs-sm);line-height:1.35}
+.sys-day-item>span{font-size:var(--sys-fs-xs);line-height:1.4;color:var(--sys-mute)}
+.sys-day-item .sys-chip{min-height:24px;font-size:var(--sys-fs-xs)}
+.sys-day-item .sys-day-ask{margin-top:auto;padding-top:4px;font:600 var(--sys-fs-xs)/1.2 var(--sys-font);color:var(--sys-ink-2)}
+.sys-day--list{grid-template-columns:minmax(0,1fr)}
+.sys-day--list .sys-day-item,.sys-day-item--row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px var(--sys-sp-3);min-height:60px;padding:12px 16px}
+.sys-day--list .sys-day-item>:not(.sys-chip,.sys-day-ask){grid-column:1}
+.sys-day--list .sys-day-item>:is(.sys-chip,.sys-day-ask){grid-column:2;grid-row:1 / span 3;align-self:center;margin:0}
+.sys-day--list .sys-day-item>.sys-day-ask{padding:0}
+.sys-day-item>.sys-chip{flex-shrink:0}
+.sys-day--list .sys-day-item>.sys-chip+.sys-day-ask{grid-row:auto}
+
+/* the field home: the next job as a panel inside the band, its actions as large tap targets */
+.sys-next{display:flex;flex-direction:column;gap:10px;padding:clamp(16px,2vw,22px);border-radius:var(--sys-r-lg);background:var(--sys-cmd-panel)}
+.sys-next-when{margin:0;font:600 var(--sys-fs-xs)/1.25 var(--sys-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sys-ink-2)}
+.sys-next h2{margin:0;font:600 clamp(20px,2vw,24px)/1.2 var(--sys-font);letter-spacing:var(--sys-tr-title);color:var(--sys-ink)}
+.sys-next p{margin:0;font-size:15px;line-height:1.4;color:var(--sys-ink-2)}
+.sys-next>.sys-chip{align-self:flex-start}
+.sys-next-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sys-sp-2);margin-top:4px;max-width:560px}
+.sys-next-acts .sys-btn{min-height:48px;padding:6px 14px;font-size:14.5px;line-height:1.2;white-space:normal;text-align:center}
+.sys-next-acts .sys-btn--primary{grid-column:1/-1}
+.sys-next-acts .sys-btn:only-child{grid-column:1/-1}
+.sys-command .sys-btn--secondary{border-color:var(--sys-cmd-line);background:var(--sys-cmd-panel);color:var(--sys-ink)}
+.sys-command .sys-btn--secondary:hover{border-color:var(--sys-ink-2)}
+
+/* a column you can sort: the head is a button; aria-sort on the th says the order */
+.sys-sort{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 4px;min-height:24px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.sys-sort::after{content:"";width:0;height:0;border:4px solid transparent;border-top-color:currentColor;margin-top:4px;opacity:.35}
+th[aria-sort="ascending"] .sys-sort::after{border-top-color:transparent;border-bottom-color:currentColor;margin:0 0 4px;opacity:1}
+th[aria-sort="descending"] .sys-sort::after{opacity:1}
+.sys-sort:hover{color:var(--sys-ink)}
+
+@media (max-width:560px){
+  .sys-command[data-sys-theme]{gap:14px;padding:20px 16px 18px;border-radius:var(--sys-r-lg)}
+  .sys-askbox{min-height:56px;padding-left:18px}
+  .sys-send{width:44px;height:44px}
+  /* on a phone the band keeps the role's own question only (the dock holds the prompts), so the first attention row
+     reaches the first screen */
+  .sys-prompts .sys-chip:not(.sys-chip--sig){display:none}
+  .sys-prompts .sys-chip{min-height:34px;padding:0 12px}
+  /* figures on cards (below the band): label and line left, the number right, one row each */
+  .sys-figs--card{grid-template-columns:minmax(0,1fr)}
+  .sys-figs--card .sys-fig{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px var(--sys-sp-3);padding:12px 14px}
+  .sys-figs--card .sys-fig-value{grid-column:2;grid-row:1 / span 2;font-size:24px}
+  .sys-figs--card .sys-fig-sub{grid-column:1}
+  .sys-tiles{gap:8px}
+  .sys-tile{gap:10px;padding:14px 12px;border-radius:var(--sys-r)}
+  .sys-tile-name{font-size:14px}
+  .sys-tile .sys-fig-value{font-size:20px}
+  .sys-tile>.sys-chip{padding:0 9px;font-size:var(--sys-fs-xs)}
+  .sys-day{grid-template-columns:minmax(0,1fr)}
+  .sys-day-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px var(--sys-sp-3);padding:12px 14px}
+  .sys-day-item>:not(.sys-chip,.sys-day-ask){grid-column:1}
+  .sys-day-item>:is(.sys-chip,.sys-day-ask){grid-column:2;grid-row:1 / span 3;align-self:center;margin:0}
+  .sys-day-item>.sys-day-ask{padding:0}
+  .sys-day-item>.sys-chip+.sys-day-ask{grid-row:auto}
+  .sys-next-acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+/* a narrow band (a phone, or beside the docked agent): three small figures in a row with no line under them, and each
+   attention row puts its status under the text */
+@container sys-command (max-width:560px){
+  .sys-figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .sys-fig{gap:4px;padding:10px 10px 12px;border-radius:12px}
+  /* the figures side by side line up: the label row is as tall as the tallest label (a subgrid of three rows) */
+  @supports (grid-template-rows:subgrid){.sys-fig{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:start;row-gap:4px}}
+  .sys-fig-label{letter-spacing:.03em}
+  .sys-fig-value{font-size:20px}
+  .sys-fig-sub{display:none}
+  .sys-attn-row{grid-template-columns:52px minmax(0,1fr);gap:6px 10px;padding:10px 10px 12px 6px}
+  @supports (grid-template-columns:subgrid){.sys-attn-list{grid-template-columns:minmax(52px,max-content) minmax(0,1fr)}}
+  .sys-attn-acts{gap:0 12px}
+  .sys-attn-row>.sys-chip{grid-column:2;justify-self:start}
+  .sys-attn-when{min-height:44px;font-size:17px}
+  .sys-attn-quiet{flex-direction:column;align-items:flex-start;gap:4px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .sys-hold-bar i{animation:sys-hold-in .7s var(--sys-ease) both}
+  @keyframes sys-hold-in{from{width:0}}
+}
+
+/* ── 7a · layout: portal console (app.html) ───────────────────────────────── */
+/* Frame strip sits above the rail; the console grid takes the remaining height. */
+body[data-sys-layout="app"]{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+body[data-sys-layout="app"]>.sys-top,body[data-sys-layout="app"]>.sys-banner{position:relative;flex-shrink:0}
+body[data-sys-layout="app"]>.sys-top{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--sys-bg-2)}
+body[data-sys-layout="app"] .sys-top-in{max-width:none;padding:0 16px}
+body[data-sys-layout="app"] #app{flex:1 1 0;height:auto;min-height:0;width:100%}
+
+/* ── 7a2 · layout: embedded page (?embed=1, frame.js mountEmbed) ──────────── */
+/* The shell draws the page inside an iframe that fills its content area: no
+   top bar, footer, crumb row, concept tag, page sub-bar or floating Ask button.
+   The page scrolls inside the frame (one scroll); links that leave the page
+   open in the top window (frame.js mountEmbed).                                */
+html[data-embed]{--sys-top-h:0px;--sys-subnav-h:0px}
+html[data-embed] body>.sys-top,html[data-embed] body>.sys-crumb,html[data-embed] .sys-subnav,html[data-embed] .sys-concept,html[data-embed] .sys-footer,html[data-embed] .ch.ch-floating{display:none!important}
+
+/* ── 7b · layout: minimal transparent frame (theater.html) ────────────────── */
+.sys-top--minimal{position:fixed;left:0;right:0;top:0;background:transparent;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+.sys-top--minimal .sys-top-in{max-width:none}
+.sys-top--minimal .sys-brand,.sys-top--minimal .sys-viewas,.sys-top--minimal .sys-nav,.sys-top--minimal .sys-top-actions,.sys-top--minimal .sys-sheet{pointer-events:auto}
+.sys-top--minimal .sys-nav{padding:3px;border:1px solid var(--sys-line);border-radius:var(--sys-r-pill);background:color-mix(in srgb,var(--sys-bg) 55%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sys-top--minimal .sys-nav a{height:30px;font-size:13px}
+.sys-top--minimal .sys-nav a[aria-current]::after{display:none}
+.sys-top--minimal .sys-nav a[aria-current]{background:var(--sys-bg-3)}
+.sys-top--minimal .sys-ask,.sys-top--minimal .sys-menu{background:color-mix(in srgb,var(--sys-bg) 55%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sys-top--minimal .sys-brand-name{text-shadow:0 1px 12px rgba(0,0,0,.6)}
+
+/* ── 7c · app layout: console parts (app.html) ────────────────────────────── */
+/* The portal is built from the same components as every page (UNIFIED.md §8).
+   These are the few pieces a console needs that a page does not: form fields
+   for filter bars, an icon button, a pressed button, and the console's view
+   title (one step down the type scale: the section-title size, since a view
+   heading sits under the frame and a sub-nav rather than in a hero).          */
+body[data-sys-layout="app"] .sys-h1{margin-top:0;max-width:none;font-size:var(--sys-fs-2xl);line-height:1.06;color:var(--sys-ink)}
+:root{--sys-stage:#05070b}   /* the 3D theater stage: dark in both themes */
+.sys-filters{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sys-sp-2) var(--sys-sp-3)}
+.sys-field{display:inline-flex;align-items:center;gap:var(--sys-sp-2);min-width:0}
+.sys-field-label{font:600 var(--sys-fs-2xs)/1.2 var(--sys-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sys-mute);white-space:nowrap}
+.sys-input{min-height:36px;min-width:0;max-width:100%;padding:0 14px;border:1px solid var(--sys-line-2);border-radius:var(--sys-r-pill);background:var(--sys-surface);color:var(--sys-ink);font:500 var(--sys-fs-sm)/1.2 var(--sys-font);transition:border-color var(--sys-t),box-shadow var(--sys-t)}
+.sys-input::placeholder{color:var(--sys-mute)}
+.sys-input:hover{border-color:var(--sys-mute-2)}
+.sys-input:focus{outline:none;border-color:var(--sys-ink);box-shadow:var(--sys-ring)}
+.sys-input:focus-visible{outline:2px solid var(--sys-focus);outline-offset:2px}
+input.sys-input[type="search"]{min-width:min(240px,100%)}
+select.sys-input{padding-right:32px;-webkit-appearance:none;appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--sys-mute) 50%),linear-gradient(135deg,var(--sys-mute) 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.sys-btn--icon{width:36px;min-width:36px;padding:0}
+.sys-btn--icon svg{width:16px;height:16px}
+body[data-sys-layout="app"] .sys-btn[aria-pressed="true"]{background:var(--sys-ink);border-color:var(--sys-ink);color:var(--sys-on-ink)}
+
+/* ── 8 · responsive ───────────────────────────────────────────────────────── */
+@media (min-width:560px){
+  .sys-grid--4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:720px){
+  .sys-grid--2,.sys-grid--3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sys-kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+}
+@media (min-width:1024px){
+  .sys-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sys-grid--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:1180px){
+  .sys-brand-sub{display:none}
+  .sys-top-in{gap:var(--sys-sp-4)}
+  .sys-viewas{margin-left:0}
+  .sys-nav a{padding:0 9px}
+}
+@media (max-width:960px){
+  .sys-nav{display:none}
+  .sys-menu{display:inline-flex}
+  .sys-brand-sub{display:block}
+}
+@media (max-width:560px){
+  .sys-ask .sys-kbd,.sys-top-cta{display:none}
+  .sys-ask{padding:0 13px}
+  /* the brand keeps its mark only, so the "Viewing as" path has room */
+  .sys-top-in{gap:var(--sys-sp-3)}
+  .sys-top:has(.sys-viewas) .sys-brand-name{display:none}
+  .sys-viewas-btn{padding-left:var(--sys-sp-2)}
+  .sys-crumb-in{height:40px}
+  /* room for the 44px chat launcher under the last line of the page */
+  .sys-footer{padding-bottom:calc(28px + 56px + env(safe-area-inset-bottom,0px))}
+  .sys-crumb-aside{display:none}
+  .sys-subnav-actions{display:none}
+  .sys-subnav-title{font-size:13.5px}
+  .sys-subnav-in{gap:var(--sys-sp-3)}
+  /* the parent shrinks to a back arrow; its name stays for screen readers */
+  .sys-subnav-up{flex-shrink:0;display:inline-grid;place-items:center;width:28px;height:28px;margin:0 calc(4px - var(--sys-sp-3)) 0 -6px;border-radius:var(--sys-r-pill);font-size:0;color:var(--sys-ink-2)}
+  .sys-subnav-up::before{content:"\2039";font:500 22px/1 var(--sys-font);margin-top:-3px}
+  .sys-subnav-up::after{content:none}
+  .sys-concept{height:22px;padding:0 7px;font-size:11px}
+  .sys-actions .sys-btn{flex:1 1 auto}
+  .sys-hero--center .sys-actions{flex-direction:column;align-items:stretch}
+  .sys-cta .sys-actions{flex-direction:column;width:100%}
+  .sys-crumb li:first-child{display:none}
+  .sys-crumb li:nth-child(2)::before{content:none}
+  .sys-table th,.sys-table td{padding:10px 12px}
+}
+@media (max-width:380px){ .sys-brand-sub{display:none} }
+@media (hover:none){ .sys-ask .sys-kbd{display:none} }
+
+/* ── 9 · motion ───────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion:reduce){
+  .sys-dot--live,.sys-viewas-pop.is-in,.sys-viewas-scrim:not([hidden]){animation:none}
+  [class*="sys-"]{transition:none!important}
+  a.sys-card:hover,.sys-card--link:hover,.sys-btn:hover{transform:none}
+}
+
+/* ── 10 · print ───────────────────────────────────────────────────────────── */
+/* Pages that own their print layout (briefing/executive_memo.html) set
+   <body data-sys-print="own">; everything below is skipped for them.          */
+@media print{
+  @page{margin:16mm 14mm}
+  :root,[data-sys-theme]{--sys-bg:#fff;--sys-bg-2:#f5f5f5;--sys-bg-3:#eee;--sys-surface:#fff;--sys-surface-2:#fafafa;--sys-ink:#000;--sys-ink-2:#222;--sys-mute:#555;--sys-line:#d0d0d0;--sys-line-2:#bbb;--sys-sh-1:none;--sys-sh-2:none;--sys-sh-3:none}
+  body:not([data-sys-print="own"]) .sys-top,
+  body:not([data-sys-print="own"]) .sys-banner,
+  body:not([data-sys-print="own"]) .sys-subnav,
+  body:not([data-sys-print="own"]) .sys-sheet,
+  body:not([data-sys-print="own"]) .sys-skip,
+  body:not([data-sys-print="own"]) .sys-actions,
+  body:not([data-sys-print="own"]) .sys-footer-grid,
+  body:not([data-sys-print="own"]) .ch{display:none!important}
+  body:not([data-sys-print="own"]){background:#fff!important;color:#000}
+  body:not([data-sys-print="own"]) .sys-hero::before{display:none}
+  body:not([data-sys-print="own"]) .sys-hero{padding:8mm 0 4mm}
+  body:not([data-sys-print="own"]) .sys-section{padding:6mm 0}
+  body:not([data-sys-print="own"]) .sys-card,
+  body:not([data-sys-print="own"]) .sys-kpi,
+  body:not([data-sys-print="own"]) .sys-kpis,
+  body:not([data-sys-print="own"]) .sys-note,
+  body:not([data-sys-print="own"]) .sys-table tr{break-inside:avoid}
+  body:not([data-sys-print="own"]) .sys-table-wrap{overflow:visible}
+  body:not([data-sys-print="own"]) .sys-footer{background:#fff;color:#444;padding:6mm 0 0;border-top:1px solid #ccc}
+  body:not([data-sys-print="own"]) .sys-footer-legal{margin-top:0;border-top:0;color:#444}
+  body:not([data-sys-print="own"]) .sys-prose a[href^="http"]::after{content:" (" attr(href) ")";font-size:.85em;color:#555}
+  body:not([data-sys-print="own"]) .sys-grad-text{color:#000;background:none}
+}
+
+/* ── Maps ─────────────────────────────────
+   Leaflet, dressed in the tokens above. */
+.leaflet-container{background:var(--sys-map-bg,var(--sys-bg-2))!important;font-family:var(--sys-font)!important}
+.leaflet-bar,.leaflet-control-layers{border:1px solid var(--sys-line-2)!important;border-radius:var(--sys-r-sm)!important;box-shadow:var(--sys-sh-2)!important;overflow:hidden}
+.leaflet-bar a,.leaflet-bar a:hover{background:var(--sys-surface)!important;color:var(--sys-ink)!important;border-bottom-color:var(--sys-line)!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--sys-surface)!important;color:var(--sys-ink)!important;border:1px solid var(--sys-line-2);border-radius:var(--sys-r)!important;box-shadow:var(--sys-sh-3)!important}
+.leaflet-tooltip{background:var(--sys-surface)!important;color:var(--sys-ink)!important;border:1px solid var(--sys-line-2)!important;border-radius:var(--sys-r-sm)!important;box-shadow:var(--sys-sh-2)!important;font-family:var(--sys-font)}
+.leaflet-tooltip-top:before{border-top-color:var(--sys-line-2)!important}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--sys-bg) 80%,transparent)!important;color:var(--sys-mute)!important;font:500 10px/1.4 var(--sys-mono)!important}
+.leaflet-control-attribution a{color:var(--sys-ink-2)!important}
+/* inside the shell (?embed=1) a tool's own title line steps aside: the page head names it */
+html[data-embed] .own-title{display:none!important}
+.sys-brand-logo{display:flex;align-items:center;justify-content:center;height:30px;padding:2px 5px;border-radius:var(--sys-r-xs,6px);background:#fff;box-shadow:0 0 0 1px var(--sys-line-2);flex-shrink:0}
+.sys-brand-logo img{display:block;width:auto;height:100%}

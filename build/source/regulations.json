@@ -1,0 +1,332 @@
+[
+ {
+  "id": "us-232-alu-steel",
+  "name": "US Section 232 aluminum and steel (and derivatives): current rates",
+  "jurisdiction": "US",
+  "status": "in force",
+  "key_date": "2026-06-08",
+  "key_date_meaning": "Latest 2026 change took effect: lower 15% rate for some derivatives (e.g. agricultural equipment, residential HVAC); US-metal threshold cut from 95% to 85%; aluminum litho plates and steel racks added.",
+  "what_changed": "Duties are now charged on full customs value: 50% on aluminum and steel articles, 25% on derivatives, 15% on some derivatives, 10% with US-melted metal; UK metal 25%/15%.",
+  "who_it_hits": "Importers of aluminum, steel and products made from them, including machinery and equipment buyers.",
+  "hs_codes": [
+   "72",
+   "73",
+   "76"
+  ],
+  "commodities": [
+   "Aluminum",
+   "Steel"
+  ],
+  "why_it_matters_for_hedging": "A 50% duty on full value, plus rate changes by product list, makes landed aluminum and steel cost swing sharply with policy and LME moves.",
+  "opening_line": "Since April the Section 232 duty on aluminum and steel is charged on full product value, not just metal content, so we help importers hedge the metal and currency exposure underneath it.",
+  "source_title": "Federal Register, Proclamation 11021 of April 2, 2026 (and FR doc 2026-11314, June 2026 amendment)",
+  "source_url": "https://www.federalregister.gov/documents/full_text/html/2026/04/09/2026-06960.html",
+  "source_checked_date": "2026-12-17",
+  "notes": "Proclamation 11021 (effective 2026-04-06) moved duty to full value and TERMINATED the 2025 derivative inclusion windows (May/Sept/Jan); Commerce and USTR now add derivatives on a rolling basis by Federal Register notice, so no fixed window date exists. Amendment FR 2026-11314 (published 2026-06-04, effective 2026-06-08 to 2027-12-31 for reduced rates) cut some derivative rates to 15% and the US-content threshold to 85%. Temporary Annex III products (combined 15%) end 2027-12-31 and move to Annex I-B rates 2028-01-01. Russian aluminum stays 200%. HTS annex lists were images; only chapters 72,73,74,76 named in text. Nothing found dated after Oct 2026 in search; not exhaustively checked for Nov-Dec 2026 notices."
+ },
+ {
+  "id": "us-232-copper",
+  "name": "US Section 232 copper: current rates and scope",
+  "jurisdiction": "US",
+  "status": "in force",
+  "key_date": "2026-04-06",
+  "key_date_meaning": "Rates reset to full-value basis for copper articles.",
+  "what_changed": "Semi-finished copper articles pay 50% on full customs value; copper-intensive derivatives mostly 25%; reduced rate with US-smelted metal. Copper ores, scrap, cathodes and anodes were outside the 2025 tariff.",
+  "who_it_hits": "Importers of copper semis (rod, tube, wire, sheet) and copper-intensive products.",
+  "hs_codes": [
+   "74"
+  ],
+  "commodities": [
+   "Copper"
+  ],
+  "why_it_matters_for_hedging": "A 50% duty on full value on top of COMEX-LME spread swings makes copper import costs hard to budget without hedges.",
+  "opening_line": "Copper semis have been at 50% on full value since April 6, so any COMEX or LME move compounds the duty; that is the exposure we automate hedging for.",
+  "source_title": "Federal Register, Proclamation 11021 of April 2, 2026",
+  "source_url": "https://www.federalregister.gov/documents/full_text/html/2026/04/09/2026-06960.html",
+  "source_checked_date": "2026-12-17",
+  "notes": "Copper appears in Annex I-A (50%) and I-B (25%) of Proclamation 11021 per the fetched text; annex HTS lists not machine-readable. CRS Insight IN12614 (updated 2026-04-23) states 50% semis / 25% derivatives and that refined copper is not currently tariffed; the cathode/anode/scrap exclusion comes from the 2025 proclamation via secondary press and CRS, not re-verified in the 2026 annexes."
+ },
+ {
+  "id": "us-232-refined-copper",
+  "name": "US Section 232 refined copper: possible 15% duty from 2027",
+  "jurisdiction": "US",
+  "status": "unverified",
+  "key_date": "2027-01-01",
+  "key_date_meaning": "Date a 15% universal duty on refined copper would start IF the President acts (30% from 2028-01-01). No decision found.",
+  "what_changed": "Proclamation 10962 told Commerce to update the President by June 30, 2026 on a phased refined copper duty. No proclamation imposing it was found.",
+  "who_it_hits": "US buyers of refined copper cathode, and anyone pricing COMEX versus LME arbitrage.",
+  "hs_codes": [
+   "7403"
+  ],
+  "commodities": [
+   "Copper"
+  ],
+  "why_it_matters_for_hedging": "A decision either way would move the COMEX-LME premium; importers holding cathode contracts into 2027 carry that basis risk.",
+  "opening_line": "There is still no decision on whether refined copper gets a 15% duty on January 1, so we are talking to importers about hedging the COMEX-LME gap either way.",
+  "source_title": "Federal Register, Proclamation 10962 of July 30, 2025 (Adjusting Imports of Copper) plus CRS Insight IN12614",
+  "source_url": "https://www.federalregister.gov/documents/full_text/html/2025/08/05/2025-14893.html",
+  "source_checked_date": "2026-12-17",
+  "notes": "Proclamation text itself not opened by me (search snippets and CRS only); 15%/30% dates and the 2026-06-30 Commerce update are from CRS IN12614 and search summaries. Search coverage found no refined copper action through Oct 2026 and CNBC (2026-08-14) said still open. Must re-check Federal Register and whitehouse.gov before any outreach claims it is decided. HS 7403 is my label, not given in the source text."
+ },
+ {
+  "id": "us-232-critical-minerals",
+  "name": "US Section 232 processed critical minerals (lithium, cobalt, nickel, etc.): negotiations, no tariff yet",
+  "jurisdiction": "US",
+  "status": "unverified",
+  "key_date": "2026-07-13",
+  "key_date_meaning": "Approx. 180-day deadline for Commerce and USTR to update the President on negotiations; passed. Outcome not found.",
+  "what_changed": "Proclamation 11001 (Jan 14, 2026) imposed no tariffs. It directs negotiations with partners and says price floors or minimum import prices may follow.",
+  "who_it_hits": "Importers of processed critical minerals and products containing them, including battery-metal buyers.",
+  "hs_codes": [],
+  "commodities": [
+   "Lithium",
+   "Cobalt",
+   "Nickel"
+  ],
+  "why_it_matters_for_hedging": "Possible price floors or tariffs on battery metals add policy risk to already volatile lithium, cobalt and nickel prices.",
+  "opening_line": "The January critical minerals proclamation left tariffs and minimum import prices on the table, so battery-metal buyers still carry that policy risk.",
+  "source_title": "Federal Register, Proclamation 11001 of January 14, 2026",
+  "source_url": "https://www.federalregister.gov/documents/full_text/html/2026/01/20/2026-01045.html",
+  "source_checked_date": "2026-12-17",
+  "notes": "No HTS codes in the proclamation; minerals named only as findings examples (lithium, gallium, cobalt, nickel, magnets). 2026-07-13 is my calculation (180 days from 2026-01-14). No post-July update found; status after that date unverified. Do not tell prospects a tariff exists."
+ },
+ {
+  "id": "us-301-forced-labor-coffee",
+  "name": "US Section 301 forced-labor tariffs (replaced IEEPA and Section 122): coffee treatment",
+  "jurisdiction": "US",
+  "status": "in force",
+  "key_date": "2026-07-24",
+  "key_date_meaning": "Section 301 duties of 10% or 12.5% on about 60 economies began, replacing the expired Section 122 surcharge.",
+  "what_changed": "Rates 10% (e.g. Mexico, Canada, UK, India), 12.5% (e.g. Brazil), EU and Taiwan capped at 10% total, Japan, Korea, Switzerland 12.5% total. Coffee lines appear on CBP's exemption HTS list.",
+  "who_it_hits": "Importers of coffee and other goods from the 60 economies, especially Brazil and Vietnam origins.",
+  "hs_codes": [
+   "0901",
+   "2101"
+  ],
+  "commodities": [
+   "Coffee"
+  ],
+  "why_it_matters_for_hedging": "Coffee tariff treatment changed three times in a year, so origin, FX and futures exposure are priced under policy risk.",
+  "opening_line": "Coffee has had three different US tariff regimes in a year, and the July 24 Section 301 action is the latest; we help roasters hedge the price and currency side.",
+  "source_title": "Federal Register: Notice of Actions in Section 301 Investigations (forced labor), 91 FR 47318, July 28, 2026; CBP CSMS 69326983",
+  "source_url": "https://www.federalregister.gov/documents/2026/07/28/2026-15181/notice-of-actions-in-section-301-investigations-of-acts-policies-and-practices-of-various-economies",
+  "source_checked_date": "2026-12-17",
+  "notes": "Coffee exemption is MEDIUM confidence: the FR text names only 'unflavored instant coffee' as added to the exemption list and notes comments supporting coffee exemption; CBP's 'Forced Labor HTS LIST' PDF (CSMS attachment) contains 0901.11, .12, .21, .22, .90 and 2101.11/.12 lines in exemption-style lists, but I could not tell which list or heading each sits under. Confirm via CSMS 69326983 before saying coffee is exempt. Secondary press says Brazil-specific 301 action June 1, 2026 also exempted coffee (not opened). Predecessors: IEEPA tariffs struck down 2026-02-20 (Learning Resources v. Trump); Section 122 10% ran 2026-02-24 to 2026-07-24; CIT ruled Section 122 unlawful May 7, 2026 per secondary source only. Coffee exempt from reciprocal tariffs since 2025-11-13 (secondary source)."
+ },
+ {
+  "id": "us-ieepa-refunds",
+  "name": "US IEEPA tariff refunds after Supreme Court ruling",
+  "jurisdiction": "US",
+  "status": "unverified",
+  "key_date": "2026-02-20",
+  "key_date_meaning": "Supreme Court held IEEPA does not authorize tariffs; remedies and refunds left open.",
+  "what_changed": "Court ruled 6-3 that IEEPA tariffs were unlawful. Refund process for importers who paid them was uncertain at last report.",
+  "who_it_hits": "US importers (coffee roasters, metals buyers) that paid IEEPA duties in 2025 and early 2026.",
+  "hs_codes": [],
+  "commodities": [
+   "Coffee",
+   "Steel",
+   "Aluminum",
+   "Copper"
+  ],
+  "why_it_matters_for_hedging": "Refund timing is uncertain cash flow; it affects working capital that hedging programs are sized against.",
+  "opening_line": "Importers that paid IEEPA duties may be waiting on refunds, and we help treasury teams keep commodity and FX exposure hedged while that cash is uncertain.",
+  "source_title": "Covington: IEEPA tariffs terminated, replacement Section 122 tariffs take effect (law firm summary; ruling Feb 20, 2026)",
+  "source_url": "https://www.cov.com/en/news-and-insights/insights/2026/02/ieepa-tariffs-terminated-replacement-section-122-tariffs-take-effect",
+  "source_checked_date": "2026-12-17",
+  "notes": "Law-firm source, not an official page; current refund status as of Dec 2026 NOT verified (a CIT/appeal on Section 122 is reported as pending in secondary press). Check CBP CSMS refund guidance before use. Section 232 tariffs are unaffected by the ruling."
+ },
+ {
+  "id": "eu-cbam-definitive-2027",
+  "name": "EU CBAM definitive period: certificate sales and first declaration",
+  "jurisdiction": "EU",
+  "status": "scheduled",
+  "key_date": "2027-02-01",
+  "key_date_meaning": "Member States start selling CBAM certificates on a common central platform; first annual declaration for 2026 imports is due 2027-09-30.",
+  "what_changed": "Definitive regime started 2026-01-01. Authorised declarant status is needed above 50 tonnes. From 2027 certificates held at quarter end must cover at least 50% of year-to-date emissions.",
+  "who_it_hits": "EU importers of aluminium, iron and steel, cement, fertilisers, electricity and hydrogen; authorised CBAM declarants.",
+  "hs_codes": [
+   "72",
+   "73",
+   "76",
+   "2523",
+   "28",
+   "31",
+   "2716"
+  ],
+  "commodities": [
+   "Aluminum",
+   "Steel"
+  ],
+  "why_it_matters_for_hedging": "Certificate prices follow EU ETS auction prices (weekly from 2027), adding a carbon cost line that moves independently of metal prices.",
+  "opening_line": "From February 1 EU importers of steel and aluminium buy CBAM certificates priced off weekly EU carbon auctions, a new cost line tied to carbon, not metal.",
+  "source_title": "Regulation (EU) 2025/2083 amending the CBAM Regulation, Official Journal (EUR-Lex)",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ%3AL_202502083",
+  "source_checked_date": "2026-12-17",
+  "notes": "Quotes confirmed on EUR-Lex: Art 20(1) 'From 1 February 2027...'; Art 6(1) 'By 30 September of each year, and for the first time in 2027 for the year 2026'; Art 22(2) 50%; recital 50 tonne threshold. Sectors list is from the Commission CBAM page (cement, iron and steel, aluminium, fertilisers, electricity, hydrogen). HS list is my shorthand, not copied from the source (annexes not read). Commission page does not itself state the 2027 dates. Downstream extension proposals (Dec 2025) not verified."
+ },
+ {
+  "id": "uk-cbam-2027",
+  "name": "UK CBAM start",
+  "jurisdiction": "UK",
+  "status": "scheduled",
+  "key_date": "2027-01-01",
+  "key_date_meaning": "UK CBAM applies to specified goods imported on or after this date; first accounting period is 2027, payment due end of May 2028.",
+  "what_changed": "Sectors: aluminium, cement, fertiliser, hydrogen, iron and steel (glass and ceramics dropped). Registration required at 50,000 GBP of CBAM goods; registration opens 2028-01-01. Records must be kept from 2027.",
+  "who_it_hits": "UK importers of aluminium, iron and steel, fertiliser, cement and hydrogen above 50,000 GBP of covered goods.",
+  "hs_codes": [
+   "72",
+   "73",
+   "76"
+  ],
+  "commodities": [
+   "Aluminum",
+   "Steel"
+  ],
+  "why_it_matters_for_hedging": "UK importers will owe a carbon charge on imported metal tied to a UK carbon price, adding cost uncertainty to purchase contracts signed now.",
+  "opening_line": "UK CBAM starts January 1 for aluminium and steel imports, so contracts you sign now will carry a carbon charge you can start planning for.",
+  "source_title": "GOV.UK: Check if you'll need to register for CBAM (updated 10 Nov 2026) and CBAM factsheet",
+  "source_url": "https://www.gov.uk/government/collections/check-if-youll-need-to-register-for-carbon-border-adjustment-mechanism-cbam",
+  "source_checked_date": "2026-12-17",
+  "notes": "Start, threshold, sectors from the GOV.UK collection page (updated 2026-11-10). First accounting period 2027-01-01 to 2027-12-31 and 'payments due at the end of May 2028' are from the GOV.UK factsheet; the exact day 2028-05-31 is from a secondary law-firm summary. Registration opens 2028-01-01; secondary source says those reaching threshold in 2027 have until 2028-01-31. Imported scrap in aluminium and iron/steel is out of scope per a secondary source (not on the official pages fetched). Later periods quarterly from 2028. Draft secondary legislation status not verified."
+ },
+ {
+  "id": "eu-eudr-2026",
+  "name": "EU Deforestation Regulation (EUDR) application",
+  "jurisdiction": "EU",
+  "status": "scheduled",
+  "key_date": "2026-12-30",
+  "key_date_meaning": "EUDR applies to large and medium operators and to micro/small operators already under the EU Timber Regulation; other micro and small operators start 2027-06-30.",
+  "what_changed": "Coffee and cocoa are covered commodities. Soluble coffee and some other derived products are added from 2027-12-30. Commission confirmed in its May 2026 review that there is no further postponement (secondary source).",
+  "who_it_hits": "EU importers and traders of coffee and cocoa, and roasters and processors placing them on the EU market.",
+  "hs_codes": [
+   "0901",
+   "1801",
+   "1802",
+   "1803",
+   "1804",
+   "1805",
+   "1806",
+   "2101"
+  ],
+  "commodities": [
+   "Coffee",
+   "Cocoa"
+  ],
+  "why_it_matters_for_hedging": "Compliance and segregation costs can shift origin premiums and differentials, which affect coffee and cocoa price exposure.",
+  "opening_line": "The EU deforestation rules apply to coffee and cocoa from December 30, and that can move origin premiums, which is a pricing risk we can help you hedge.",
+  "source_title": "European Commission, Environment: Commission updates product scope and tools to support EUDR (13 July 2026)",
+  "source_url": "https://environment.ec.europa.eu/news/commission-updates-product-scope-and-tools-support-eudr-2026-07-13_en",
+  "source_checked_date": "2026-12-17",
+  "notes": "Dates quoted from the official page. HS list is my shorthand (0901 coffee; 18xx cocoa; 2101 extracts incl. soluble), not copied from the source. 'No further postponement' and Regulation 2025/2650 reference come from secondary law-firm results, not the official page; check for last-minute changes since application is 13 days away."
+ },
+ {
+  "id": "eu-wsr-scrap-2027",
+  "name": "EU Waste Shipment Regulation: export rules for non-hazardous waste incl. possibly metal scrap",
+  "jurisdiction": "EU",
+  "status": "scheduled",
+  "key_date": "2027-05-21",
+  "key_date_meaning": "New export rules apply: exports of green-listed non-hazardous waste to non-OECD countries generally prohibited, unless the country is on an approved list.",
+  "what_changed": "Most provisions applied from 2026-05-21; plastic waste export ban to non-OECD from 2026-11-21. Commission page cites a first non-OECD list dated 2026-12-16.",
+  "who_it_hits": "EU exporters of non-hazardous waste to non-OECD countries; scrap dealers and secondary aluminium and copper buyers abroad.",
+  "hs_codes": [],
+  "commodities": [
+   "Scrap",
+   "Aluminum",
+   "Copper"
+  ],
+  "why_it_matters_for_hedging": "If scrap exports to non-OECD buyers are restricted, EU scrap supply and prices shift versus LME, a basis risk for secondary metal.",
+  "opening_line": "New EU waste export rules apply from May 21, 2027, which could change where EU scrap can go and how it prices against LME.",
+  "source_title": "European Commission, Environment: Waste shipments (Regulation (EU) 2024/1157)",
+  "source_url": "https://environment.ec.europa.eu/topics/waste-and-recycling/waste-shipments_en",
+  "source_checked_date": "2026-12-17",
+  "notes": "The official page does NOT mention metal scrap by name; whether metal scrap falls under the green-list export limit is unverified (a search result mentioned a draft delegated act of Oct 2026 listing ferrous and non-ferrous scrap, not opened). The page also mentions a draft list of authorised importing countries (2026-09-18) and a first non-OECD non-hazardous waste list (2026-12-16); I did not confirm the list was published. Importer-facing relevance is indirect (this restricts EU exports)."
+ },
+ {
+  "id": "eu-al-scrap-export-measure",
+  "name": "EU aluminium scrap export measure (duty or other instrument)",
+  "jurisdiction": "EU",
+  "status": "unverified",
+  "key_date": null,
+  "key_date_meaning": "No dated measure confirmed.",
+  "what_changed": "Commission planned a scrap export duty (15% reported) in 2026, delayed to September, then reportedly swapped for other instruments; FTA partners reportedly exempted.",
+  "who_it_hits": "Secondary aluminium buyers and EU scrap exporters; relevance to importers is indirect.",
+  "hs_codes": [
+   "7602"
+  ],
+  "commodities": [
+   "Scrap",
+   "Aluminum"
+  ],
+  "why_it_matters_for_hedging": "A scrap export curb would tighten EU scrap supply and could widen EU premiums, affecting aluminium cost hedging.",
+  "opening_line": "The EU is still deciding how to restrict aluminium scrap exports, which could move EU aluminium premiums.",
+  "source_title": "S&P Global: European Aluminium irked by delay, replacement of scrap export duty (Sept 2026) - trade press only",
+  "source_url": "https://www.spglobal.com/energy/en/news-research/latest-news/metals/090926-european-aluminium-irked-by-delay-replacement-of-scrap-export-duty",
+  "source_checked_date": "2026-12-17",
+  "notes": "Trade press only, from search snippets; I did not open it and found no official Commission page or EUR-Lex text. Treat as unverified; do not cite a date or rate to prospects. 7602 is my label."
+ },
+ {
+  "id": "eu-steel-regulation-2026",
+  "name": "EU steel import regime replacing the safeguard: quotas and 50% out-of-quota duty",
+  "jurisdiction": "EU",
+  "status": "in force",
+  "key_date": "2026-07-01",
+  "key_date_meaning": "New EU steel regulation applies: tariff-free quotas of 18.3 million tonnes across 30 product categories; 50% duty above quota.",
+  "what_changed": "Replaces the safeguard that expired 2026-06-30. Imports from Iceland, Liechtenstein and Norway outside the scheme. Melt-and-pour origin information required (start date not confirmed).",
+  "who_it_hits": "EU importers of steel products from non-EEA countries.",
+  "hs_codes": [
+   "72",
+   "73"
+  ],
+  "commodities": [
+   "Steel"
+  ],
+  "why_it_matters_for_hedging": "A 50% out-of-quota duty makes EU steel import costs depend on quota availability, which adds price risk beyond HRC futures.",
+  "opening_line": "Since July 1 the EU steel quotas are about 47% smaller than before, with a 50% duty above quota, so import costs depend on quota timing as well as price.",
+  "source_title": "European Commission, DG Trade: Protecting EU steelmaking",
+  "source_url": "https://policy.trade.ec.europa.eu/enforcement-and-protection/protecting-eu-steelmaking_en",
+  "source_checked_date": "2026-12-17",
+  "notes": "Official page confirms 1 July 2026, 18.3 Mt, 30 categories, 50%, regulation number 2026/1284 (trade press says 2026/1384; use the official page). The 47% quota cut, EEA exclusion and 2026-12-31 scope review come from secondary trade press and are not confirmed on the official page. Melt-and-pour start date unverified (one trade source says October)."
+ },
+ {
+  "id": "sg-carbon-tax-2026",
+  "name": "Singapore carbon tax S$45 per tonne (2026-2027)",
+  "jurisdiction": "Singapore",
+  "status": "in force",
+  "key_date": "2026-01-01",
+  "key_date_meaning": "Carbon tax rose to S$45 per tonne CO2e for 2026 and 2027.",
+  "what_changed": "Applies to facilities directly emitting at least 25,000 tonnes CO2e a year. Government aims for S$50-80 by 2030.",
+  "who_it_hits": "Large Singapore emitters (refiners, power, some metals processing); indirect effect on importers only.",
+  "hs_codes": [],
+  "commodities": [
+   "Steel",
+   "Aluminum"
+  ],
+  "why_it_matters_for_hedging": "Marginal for importers; a rising cost on Singapore producers can pass through to regional metal and fuel prices.",
+  "opening_line": "Singapore's carbon tax rose to S$45 this year, which may feed through to regional processing costs.",
+  "source_title": "National Climate Change Secretariat Singapore: Carbon Tax",
+  "source_url": "https://www.nccs.gov.sg/singapores-climate-action/mitigation-efforts/carbontax/",
+  "source_checked_date": "2026-12-17",
+  "notes": "Low relevance for Pillar targeting; use only for Singapore-based accounts. Rate and threshold quoted from the NCCS page; the NEA page fetched did not show the rates."
+ },
+ {
+  "id": "jp-gx-ets-2026",
+  "name": "Japan GX-ETS mandatory phase",
+  "jurisdiction": "Japan",
+  "status": "in force",
+  "key_date": "2026-04-01",
+  "key_date_meaning": "Mandatory emissions trading phase began, running through FY2032.",
+  "what_changed": "Covers entities with average direct CO2 of at least 100,000 tonnes in FY2023-2025 (about 300-400 firms). FY2027 price ceiling JPY 4,300 and floor JPY 1,700.",
+  "who_it_hits": "Large Japanese emitters such as steel and power producers; indirect effect on importers only.",
+  "hs_codes": [],
+  "commodities": [
+   "Steel"
+  ],
+  "why_it_matters_for_hedging": "Marginal for importers; carbon costs at Japanese steel mills may be reflected in export prices.",
+  "opening_line": "Japan's emissions trading went mandatory in April for large emitters, which may show up in mill pricing.",
+  "source_title": "ICAP: Japan GX-ETS (secondary; METI page returned 403)",
+  "source_url": "https://icapcarbonaction.com/en/node/1141",
+  "source_checked_date": "2026-12-17",
+  "notes": "Source is ICAP, not meti.go.jp (fetch blocked, HTTP 403). Sector list not given on the ICAP page; steel inclusion comes from an IEA search snippet. Low relevance for targeting."
+ }
+]
