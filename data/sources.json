@@ -95,7 +95,31 @@
    "cost": "Free",
    "used": true,
    "url": "https://www.worldbank.org/en/research/commodity-markets",
-   "limit": "No series for lithium, cobalt, palladium or steel scrap."
+   "limit": "No series for lithium, cobalt, palladium or steel. Steel comes from the two indexes below."
+  },
+  {
+   "id": "bls",
+   "name": "US steel price index",
+   "by": "US Bureau of Labor Statistics",
+   "country": "United States",
+   "gives": "How far US steel mill prices moved each month",
+   "every": "Monthly",
+   "cost": "Free",
+   "used": true,
+   "url": "https://data.bls.gov/timeseries/WPU1017",
+   "limit": "An index, so no price per ton. The last four months can be revised."
+  },
+  {
+   "id": "ons",
+   "name": "UK steel import price index",
+   "by": "Office for National Statistics",
+   "country": "United Kingdom",
+   "gives": "How far the price of steel brought into the UK moved each month",
+   "every": "Monthly",
+   "cost": "Free",
+   "used": true,
+   "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/ertt/ppi",
+   "limit": "An index, so no price per ton. Recent months can be revised."
   },
   {
    "id": "ted",

@@ -1,11 +1,11 @@
 /* Ask: the chat panel. Claude answers when the server has a key (chat.js). answer() below is the backup: no model and no key,
    each answer is a lookup in the site's own data. The order of its checks matters: a named company first, then events, rules,
    prices, sources, leads. */
-import { App, esc } from './core.js?v=20261217g';
-import { Session } from './session.js?v=20261217g';
-import { Chat, toHtml } from './chat.js?v=20261217g';
-import { Store, COMMODITIES, DEFAULT_WEIGHTS, SRC, dateRange, dayName, pctText, priceLabel } from './store.js?v=20261217g';
-import { asText } from './drafts.js?v=20261217g';
+import { App, esc } from './core.js?v=20261217h';
+import { Session } from './session.js?v=20261217h';
+import { Chat, toHtml } from './chat.js?v=20261217h';
+import { Store, COMMODITIES, DEFAULT_WEIGHTS, SRC, dateRange, dayName, pctText, priceLabel } from './store.js?v=20261217h';
+import { asText } from './drafts.js?v=20261217h';
 
 const $ = (s, r = document) => r.querySelector(s);
 const WORDS = { Aluminum: /alumin|aluminium/, Copper: /copper|cathode/, Nickel: /nickel|stainless/, Zinc: /zinc/, Lead: /\blead (metal|buyer|importer|scrap)|\blead-acid/, Tin: /\btin\b|solder/, Steel: /steel|\biron\b/, 'Precious metals': /gold|silver|platin|pallad|precious|bullion/, 'Battery metals': /lithium|cobalt|batter/, 'Mixed metals': /mixed metal/, Coffee: /coffee|arabica|robusta|roaster/ };
@@ -119,6 +119,6 @@ export const Ask = {
     if (b.dataset.ask) return Ask.run(b.dataset.ask);
     const r = b.dataset.firm ? { lead: Store.byId.get(b.dataset.firm) } : turns[+b.dataset.t]?.rows[+b.dataset.i]; if (!r) return;
     if (r.ask) return Ask.run(r.ask);
-    $('.ask-bg')._close(); if (r.lead) (await import('../modules/lead.js?v=20261217g')).openLead(r.lead); else if (r.href) location.hash = App.resolve(r.href).hash;
+    $('.ask-bg')._close(); if (r.lead) (await import('../modules/lead.js?v=20261217h')).openLead(r.lead); else if (r.href) location.hash = App.resolve(r.href).hash;
   },
 };

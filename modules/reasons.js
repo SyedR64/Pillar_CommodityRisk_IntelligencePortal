@@ -1,19 +1,20 @@
 /* Reasons to call: prices that moved, rules with a date, and rooms where the buyers gather. */
-import { Store, dayName, dateRange, pctText, priceLabel, priceText, monthName, COMMODITIES } from '../assets/store.js?v=20261217g';
-import { openLead, leadColumns, move, copy } from './lead.js?v=20261217g';
+import { Store, dayName, dateRange, pctText, priceLabel, priceText, monthName, COMMODITIES } from '../assets/store.js?v=20261217h';
+import { openLead, leadColumns, move, copy } from './lead.js?v=20261217h';
 const COM = { Aluminum: 'Aluminum', Copper: 'Copper', Nickel: 'Nickel', Zinc: 'Zinc', Lead: 'Lead', Tin: 'Tin', 'Coffee, arabica': 'Coffee', 'Coffee, robusta': 'Coffee', Gold: 'Precious metals', Silver: 'Precious metals', Platinum: 'Precious metals', 'Iron ore': 'Steel' };
 
 async function prices({ el, ui, esc, $, $$, charts, inspector }) {
   await Store.ready(); ui.setAsOf('November 2026');
   ui.addSource('<h4 class="sys-card-label">World Bank commodity prices</h4><p class="pl-p"><a class="sys-link" href="https://www.worldbank.org/en/research/commodity-markets" target="_blank" rel="noopener">Monthly averages</a>, November 2026.</p>');
-  ui.addMethod('<h4 class="sys-card-label">What is missing</h4><p class="pl-p">There is no free monthly series for lithium, cobalt, palladium, rhodium, steel scrap or steel coil, so those leads carry no price move. Iron ore is shown for context only.</p><h4 class="sys-card-label" style="margin-top:14px">Yearly swing</h4><p class="pl-p">How much the monthly price has varied over the last year, scaled to twelve months.</p>');
+  ui.addSource(`<h4 class="sys-card-label">Steel indexes</h4><p class="pl-p">${Object.values(Store.prices).filter(p => p.by).map(p => `<a class="sys-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.by)}</a>, ${monthName(p.month)}`).join('. ')}.</p>`);
+  ui.addMethod('<h4 class="sys-card-label">Steel</h4><p class="pl-p" style="margin-bottom:14px">Steel is an index: it shows how far prices moved, not a price per ton. Firms get the index for their own country. The newest months are first estimates and can be revised.</p><h4 class="sys-card-label">What is missing</h4><p class="pl-p">There is no free monthly series for lithium, cobalt, palladium, rhodium or steel scrap, so those leads carry no price move. Iron ore is shown for context only.</p><h4 class="sys-card-label" style="margin-top:14px">Yearly swing</h4><p class="pl-p">How much the monthly price has varied over the last year, scaled to twelve months.</p>');
   const P = Object.entries(Store.prices).sort((a, b) => a[1].chg3 - b[1].chg3);
   el.innerHTML = `<div class="pl-col">${ui.pageHead({ title: 'Prices', sub: 'A buyer with stock on the water feels these moves first.' })}
   <div class="px">${P.map(([k, p]) => `<button type="button" class="sys-card" data-k="${esc(k)}"><span class="row1"><b>${esc(priceLabel(k))}</b>${move(p.chg3)}</span>${charts.sparkline(p.series.slice(-25), { w: 240, h: 46, color: p.chg3 < 0 ? 'var(--sys-bad)' : 'var(--sys-good)' })}<span class="sub">${esc(priceText(p))}<br>${pctText(p.chg12)} in a year, ${Math.round(p.vol12 * 100)}% yearly swing</span></button>`).join('')}</div>
   <section class="sys-card" id="cost"></section></div>`;
-  $$('[data-k]', el).forEach(b => { b.onclick = () => { calc(b.dataset.k); $('#cost', el).scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
+  $$('[data-k]', el).forEach(b => { b.onclick = () => { if (Store.prices[b.dataset.k].unit === 'index') { location.hash = `#/leads/list?com=Steel&country=${encodeURIComponent(b.dataset.k === 'Steel, UK' ? 'United Kingdom' : 'United States')}`; return; } calc(b.dataset.k); $('#cost', el).scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
   const calc = (k = 'Tin', tons = 25) => {
-    const list = P.filter(([x]) => !['Gold', 'Silver', 'Platinum', 'Iron ore'].includes(x));
+    const list = P.filter(([x, p]) => p.unit !== 'index' && !['Gold', 'Silver', 'Platinum', 'Iron ore'].includes(x));
     if (!list.some(([x]) => x === k)) k = 'Tin';
     const q = Store.prices[k], unit = q.unit === 'kg' ? 1000 : 1, W = worstMove(q.series);
     $('#cost', el).innerHTML = `<h2 class="pl-h">What a bad three months costs</h2><div style="display:flex;flex-wrap:wrap;gap:12px"><label class="sys-field"><span class="sys-field-label">Commodity</span><select class="sys-input" id="c-k">${list.map(([x]) => `<option value="${esc(x)}"${x === k ? ' selected' : ''}>${esc(priceLabel(x))}</option>`).join('')}</select></label><label class="sys-field"><span class="sys-field-label">Tons held</span><input class="sys-input" id="c-t" type="number" min="1" max="100000" value="${tons}" style="width:120px"></label></div>

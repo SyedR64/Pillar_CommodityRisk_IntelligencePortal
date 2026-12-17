@@ -1,7 +1,7 @@
 /* Pillar GTM OS data store: loads the datasets once and answers the questions every screen asks.
    Stage (Hot, Warm, Cold) is a fact from the import record, set in build/build_leads.py. The score only orders leads
    inside a stage, and its weights belong to the visitor (the Signal lab writes them, every screen reads them). */
-import { Data } from './core.js?v=20261217g';
+import { Data } from './core.js?v=20261217h';
 
 export const COMMODITIES = ['Aluminum', 'Copper', 'Nickel', 'Zinc', 'Lead', 'Tin', 'Steel', 'Precious metals', 'Battery metals', 'Mixed metals', 'Coffee'];
 export const STAGES = ['Hot', 'Warm', 'Cold'];
@@ -64,7 +64,7 @@ export const Store = {
       Store.signals = G.items; Store.signalsChecked = G.checked;
       for (const s of G.items) {
         let l = Store.byId.get(s.co);
-        if (!l) { l = { id: s.co, name: s.name, city: s.city, region: s.region, country: s.country, com: s.com, also: [], forms: [s.com], kind: s.com === 'Coffee' ? 'Coffee roaster or trader' : 'Manufacturer or other', big: false, stage: 'New', why: [], first: '', last: '', n: 0, mask: '', years: [], exp: .4, price: SIG_PRICE[s.com] || null, rules: [], src: 'sig', lat: null, lon: null, addr: '' }; l.f = factorsOf(l, Store.prices[l.price], Store.ruleById); l.score = Math.max(0, 100 + 2 * daysTo(s.date)); Store.byId.set(l.id, l); }
+        if (!l) { l = { id: s.co, name: s.name, city: s.city, region: s.region, country: s.country, com: s.com, also: [], forms: [s.com], kind: s.com === 'Coffee' ? 'Coffee roaster or trader' : 'Manufacturer or other', big: false, stage: 'New', why: [], first: '', last: '', n: 0, mask: '', years: [], exp: .4, price: s.com === 'Steel' ? { 'United States': 'Steel, US', 'United Kingdom': 'Steel, UK' }[s.country] || null : SIG_PRICE[s.com] || null, rules: [], src: 'sig', lat: null, lon: null, addr: '' }; l.f = factorsOf(l, Store.prices[l.price], Store.ruleById); l.score = Math.max(0, 100 + 2 * daysTo(s.date)); Store.byId.set(l.id, l); }
         (l.sig ||= []).push(s);
       }
       return Store;
@@ -82,10 +82,10 @@ export const Store = {
       .sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage) || (com ? (b.com === com) - (a.com === com) : 0) || b.score - a.score || a.name.localeCompare(b.name));
   },
   price(l) { return Store.prices[l.price] || null; },
-  /** What the last three months did to an example order, at the benchmark price: { usd, on, down }. Null with no price series or a move under 2%.
+  /** What the last three months did to an example order, at the benchmark price: { usd, on, down }. Null with no price series, an index, or a move under 2%.
       The amount is an example: no public record says how much a firm buys. */
   swing(l) {
-    const p = Store.price(l), s = p?.series; if (!s || Math.abs(p.chg3) < .02) return null;
+    const p = Store.price(l), s = p?.series; if (!s || p.unit === 'index' || Math.abs(p.chg3) < .02) return null;
     const [n, on] = EXAMPLE[l.price] || [25, '25 tons'], raw = Math.abs(s.at(-1) - s.at(-4)) * (p.unit === 'kg' ? 1000 : 1) * n, step = 10 ** (Math.floor(Math.log10(raw)) - 1);
     return { usd: Math.floor(raw / step + .5) * step, on, down: p.chg3 < 0 };
   },
@@ -141,5 +141,5 @@ export const monthShort = s => { const m = /^(\d{4})-?(\d{2})$/.exec(String(s ||
 export const dayName = (iso, year = true) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? `${MON[m[2] - 1]} ${+m[3]}${year ? `, ${m[1]}` : ''}` : ''; };
 export const dateRange = (a, b) => { if (!a) return 'Dates not announced'; const x = a.split('-').map(Number), y = (b || a).split('-').map(Number), s = i => MON[i - 1].slice(0, 3); return a === b || !b ? `${s(x[1])} ${x[2]}, ${x[0]}` : x[1] === y[1] ? `${s(x[1])} ${x[2]}–${y[2]}, ${x[0]}` : `${s(x[1])} ${x[2]} – ${s(y[1])} ${y[2]}, ${y[0]}`; };
 export const pctText = (x, d = 0) => x == null ? '—' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x * 100).toFixed(d)}%`;
-export const priceLabel = k => ({ 'Coffee, arabica': 'Arabica', 'Coffee, robusta': 'Robusta' }[k] || k || '');
-export const priceText = p => p ? `$${p.last.toLocaleString('en-US', { maximumFractionDigits: p.last < 100 ? 2 : 0 })} per ${{ mt: 'ton', 'troy oz': 'ounce', kg: 'kilogram', dmtu: 'dry ton' }[p.unit] || p.unit}` : '';
+export const priceLabel = k => ({ 'Coffee, arabica': 'Arabica', 'Coffee, robusta': 'Robusta', 'Steel, US': 'US steel', 'Steel, UK': 'UK imported steel' }[k] || k || '');
+export const priceText = p => p?.unit === 'index' ? 'Index only, no price per ton' : p ? `$${p.last.toLocaleString('en-US', { maximumFractionDigits: p.last < 100 ? 2 : 0 })} per ${{ mt: 'ton', 'troy oz': 'ounce', kg: 'kilogram', dmtu: 'dry ton' }[p.unit] || p.unit}` : '';

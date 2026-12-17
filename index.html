@@ -17,9 +17,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<link rel="stylesheet" href="assets/system.css?v=20261217g">
-<link rel="stylesheet" href="assets/app.css?v=20261217g">
-<link rel="stylesheet" href="assets/pillar.css?v=20261217g">
+<link rel="stylesheet" href="assets/system.css?v=20261217h">
+<link rel="stylesheet" href="assets/app.css?v=20261217h">
+<link rel="stylesheet" href="assets/pillar.css?v=20261217h">
 </head>
 <body data-sys-layout="app">
 <header class="sys-top">
@@ -53,12 +53,12 @@
   <aside id="inspector" class="sys-card" aria-label="Details" aria-hidden="true"></aside>
 </div>
 <script type="module">
-  import { Store } from './assets/store.js?v=20261217g';
-  import { STAGE_COLOR } from './modules/lead.js?v=20261217g';
-  import { App, Theme, esc } from './assets/core.js?v=20261217g';
-  import { Session } from './assets/session.js?v=20261217g';
-  import { Ask } from './assets/ask.js?v=20261217g';
-  import { modules } from './modules/registry.js?v=20261217g';
+  import { Store } from './assets/store.js?v=20261217h';
+  import { STAGE_COLOR } from './modules/lead.js?v=20261217h';
+  import { App, Theme, esc } from './assets/core.js?v=20261217h';
+  import { Session } from './assets/session.js?v=20261217h';
+  import { Ask } from './assets/ask.js?v=20261217h';
+  import { modules } from './modules/registry.js?v=20261217h';
   modules.forEach(m => App.register(m));
   App.alias({ 'tools/map': 'leads/map', 'tools/analytics': 'reasons/prices', 'tools/accounts': 'leads/list', 'tools/tracker': 'outreach/board' });
   App.frame = { openAsk: Ask.open };

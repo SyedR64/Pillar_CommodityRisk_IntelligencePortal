@@ -70,7 +70,7 @@ def days_to(iso, now=None):
 
 
 def price_label(k):
-    return {'Coffee, arabica': 'Arabica', 'Coffee, robusta': 'Robusta'}.get(k, k or '')
+    return {'Coffee, arabica': 'Arabica', 'Coffee, robusta': 'Robusta', 'Steel, US': 'US steel', 'Steel, UK': 'UK imported steel'}.get(k, k or '')
 
 
 def js_round(x):
@@ -225,7 +225,7 @@ EXAMPLE = {'Coffee, arabica': (19, 'a 19-ton container'), 'Coffee, robusta': (19
 def swing(x):
     """Three months of price move on an example order, as Store.swing() has it. -> (dollars, order, fell) or None."""
     p = PRICES.get(x['price'])
-    if not p or abs(p['chg3']) < .02:
+    if not p or p['unit'] == 'index' or abs(p['chg3']) < .02:
         return None
     n, on = EXAMPLE.get(x['price'], (25, '25 tons'))
     raw = abs(p['series'][-1][1] - p['series'][-4][1]) * (1000 if p['unit'] == 'kg' else 1) * n
@@ -261,6 +261,8 @@ def lead_text(x, weights=None):
 
 
 def price_line(k, p):
+    if p['unit'] == 'index':
+        return f"{price_label(k)} {p['chg3'] * 100:+.0f}% over three months to {month_name(p['month'])}, {p['chg12'] * 100:+.0f}% over a year ({p['by']}; an index, so there is no price per ton and no dollar figure)"
     unit = {'mt': 'ton', 'troy oz': 'ounce', 'kg': 'kilogram', 'dmtu': 'dry ton'}.get(p['unit'], p['unit'])
     last = f"{p['last']:,.2f}" if p['last'] < 100 else f"{p['last']:,.0f}"
     return f"{price_label(k)} ${last} per {unit} in {month_name(p['month'])}, {p['chg3'] * 100:+.0f}% over three months, {p['chg12'] * 100:+.0f}% over a year"
@@ -306,7 +308,7 @@ def digest():
     for s in SIGNALS:
         by[s['source']] = by.get(s['source'], 0) + 1
     out += [f'- {k}: {v}' for k, v in sorted(by.items(), key=lambda kv: -kv[1])]
-    out.append('\nPRICES (World Bank, monthly averages):')
+    out.append('\nPRICES (World Bank monthly averages, unless another source is named):')
     out += [f'- {price_line(k, p)}' for k, p in PRICES.items()]
     out.append('\nRULES:')
     for r in RULES:

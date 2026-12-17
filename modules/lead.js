@@ -1,8 +1,8 @@
 /* One lead in the side panel: why now, the next step, who to find, and every draft. Any screen can open it. */
-import { Inspector, UI, esc, App } from '../assets/core.js?v=20261217g';
-import { Store, SRC, FACTORS, monthShort, monthName, pctText, priceText, dateRange, dayName } from '../assets/store.js?v=20261217g';
-import { drafts, asText, lookups, STEPS } from '../assets/drafts.js?v=20261217g';
-import { Pipeline, COLS } from '../assets/pipeline.js?v=20261217g';
+import { Inspector, UI, esc, App } from '../assets/core.js?v=20261217h';
+import { Store, SRC, FACTORS, monthShort, monthName, pctText, priceText, dateRange, dayName } from '../assets/store.js?v=20261217h';
+import { drafts, asText, lookups, STEPS } from '../assets/drafts.js?v=20261217h';
+import { Pipeline, COLS } from '../assets/pipeline.js?v=20261217h';
 
 export const stage = s => `<span class="st" data-s="${s}">${s}</span>`;
 export const STAGE_COLOR = { Hot: '#c8451b', Warm: '#c98a12', Cold: '#559099', New: '#005836' };
@@ -25,7 +25,7 @@ export function openLead(l) {
       { label: 'Find the right person', html: `<div class="lk">${lookups(l).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}<span>${esc(x.sub)}</span></a>`).join('')}</div>` },
       rules.length && { label: 'Rules that touch them', html: rules.map(([r, how]) => `<p class="pl-p" style="margin-bottom:8px"><strong>${esc(r.name)}</strong>${how === 'direct' ? '' : `, ${esc(how === 'watch' ? 'no decision yet' : how)}`}. ${esc(r.what)}</p>`).join('') },
       !only && { label: 'How the score is made', html: UI.kv(Object.fromEntries(FACTORS.map(f => [f.name, `${Math.round(l.f[f.id] * 100)} of 100`]))) },
-      !only && { label: 'Sources', html: `<p class="pl-p"><a class="sys-link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>, ${esc(s.by)}. ${esc(s.asof)}.${p ? ' Prices: World Bank, November 2026.' : ''}</p>` },
+      !only && { label: 'Sources', html: `<p class="pl-p"><a class="sys-link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>, ${esc(s.by)}. ${esc(s.asof)}.${p ? ` Prices: ${p.by || 'World Bank'}, ${monthName(p.month)}.` : ''}</p>` },
     ].filter(Boolean),
     actions: [
       inP ? { id: 'go', label: 'Open the board', onClick: () => App.go('outreach', 'board') } : { id: 'add', label: 'Start outreach', onClick: () => { Pipeline.add(l.id); UI.toast(`${l.name} added. Email first.`); openLead(l); } },

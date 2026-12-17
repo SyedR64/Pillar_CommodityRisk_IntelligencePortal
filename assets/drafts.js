@@ -1,6 +1,6 @@
 /* What to say to one lead, and when. Every sentence is built from that lead's own record, so nothing is sent that the data
    does not support. The order is the one the plan calls for: signal, email, LinkedIn request, call, LinkedIn message. */
-import { Store, boughtAs, dayName, monthName, priceLabel, dateRange } from './store.js?v=20261217g';
+import { Store, boughtAs, dayName, monthName, priceLabel, dateRange } from './store.js?v=20261217h';
 
 export const STEPS = [
   { id: 'email', name: 'Email', day: 1 }, { id: 'connect', name: 'LinkedIn request', day: 3 },
@@ -40,13 +40,13 @@ function saw(l) {
 }
 /** Why now: the strongest dated reason first, then the price, then the plain case. */
 export function whyNow(l) {
-  const p = Store.price(l), w = Store.swing(l), pc = local(l, priceLabel(l.price)), sum = w && `about $${w.usd.toLocaleString('en-US')} on ${w.on} at the benchmark price`;
-  const also = w ? ` ${pc} is ${w.down ? 'down' : 'up'} ${Math.abs(p.chg3 * 100).toFixed(0)}% since ${threeBack(p.month)}, ${sum}.` : '';
+  const p = Store.price(l), w = Store.swing(l), pc = local(l, priceLabel(l.price)), sum = w ? `, about $${w.usd.toLocaleString('en-US')} on ${w.on} at the benchmark price` : '';
+  const also = p && Math.abs(p.chg3) >= .02 ? ` ${pc} is ${p.chg3 < 0 ? 'down' : 'up'} ${Math.abs(p.chg3 * 100).toFixed(0)}% since ${threeBack(p.month)}${sum}.` : '';
   const r = l.rules.map(([id, how]) => [Store.ruleById[id], how]).find(([r, how]) => r && how === 'direct' && r.status !== 'Watch');
   if (r && (l.why.includes('Rule date') || l.src === 'us')) return { kind: 'rule', rule: r[0], text: `${also} ${local(l, r[0].opener)}`.trim() };   // the rule's own question stays last
   if (p && Math.abs(p.chg3) >= .05) {
     const n = Math.abs(p.chg3 * 100).toFixed(0), c = local(l, priceLabel(l.price)), m = threeBack(p.month);
-    return { kind: 'price', price: p, text: p.chg3 < 0 ? `${c} is down ${n}% since ${m}, ${sum}. Stock bought then is worth less than you paid for it.` : `${c} is up ${n}% since ${m}, ${sum}. Orders you quoted then cost more to fill.` };
+    return { kind: 'price', price: p, text: p.chg3 < 0 ? `${c} is down ${n}% since ${m}${sum}. Stock bought then is worth less than you paid for it.` : `${c} is up ${n}% since ${m}${sum}. Orders you quoted then cost more to fill.` };
   }
   return { kind: 'plain', text: 'You agree a price with your supplier weeks before you sell, and the market moves in between.' + also };
 }
