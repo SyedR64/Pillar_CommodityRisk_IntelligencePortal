@@ -56,6 +56,20 @@
   "kind": "news"
  },
  {
+  "company": "U.S. Steel Corp.",
+  "country": "United States",
+  "city": "Pittsburgh",
+  "region": "Pennsylvania",
+  "date": "2026-12-16",
+  "commodity": "Steel",
+  "what": "Approved $475 million for new equipment at its Gary, Indiana mill to make more steel for automakers",
+  "source": "Steel Market Update",
+  "url": "https://www.steelmarketupdate.com/2026/12/16/u-s-steel-invests-475m-in-gary-works-for-second-rh-degasser/",
+  "published": "2026-12-16",
+  "usd": null,
+  "kind": "news"
+ },
+ {
   "company": "Tradition Coffee Roasters",
   "country": "United States",
   "city": "Kailua",
@@ -66,6 +80,20 @@
   "source": "Daily Coffee News",
   "url": "https://dailycoffeenews.com/2026/12/16/tradition-coffee-roasters-solidified-in-hawaii-with-expanded-roastery/",
   "published": "2026-12-16",
+  "usd": null,
+  "kind": "news"
+ },
+ {
+  "company": "Saint Drogo's Coffee & Bake House",
+  "country": "United States",
+  "city": "",
+  "region": "New York",
+  "date": "2026-12-15",
+  "commodity": "Coffee",
+  "what": "Opened a second location in northern New York",
+  "source": "Daily Coffee News",
+  "url": "https://dailycoffeenews.com/2026/12/15/saint-drogos-coffee-bake-house-finds-its-second-calling/",
+  "published": "2026-12-15",
   "usd": null,
   "kind": "news"
  },
