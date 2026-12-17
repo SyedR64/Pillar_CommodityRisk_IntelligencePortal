@@ -221,20 +221,20 @@ def price_line(k, p):
 
 def event_line(e):
     when = f"{day_name(e['start'])} to {day_name(e['end'])}" if e['start'] else 'dates not announced'
-    return f"{e['name']}, {e['city']}, {e['country']}, {when}"
+    return f"{e['name']}, " + (f"{e['city']}, " if e['city'] not in e['name'] else '') + f"{e['country']}, {when}"
 
 
 def digest():
     """Everything small enough to keep in front of Claude: counts, prices, rules, events, sources and countries. The same text
     for everyone, so it is cached. No dates relative to today in here."""
     c, n = counts(LEADS), len(LEADS)
-    out = [f"LEADS: {n:,} firms. {c['Hot']} hot, {c['Warm']} warm, {c['Cold']} cold. List built {day_name(_L['built'])}.", 'By country (hot, warm, cold):']
+    out = [f"LEADS: {n:,} firms. {c['Hot']} hot, {c['Warm']} warm, {c['Cold']} cold. List built {day_name(_L['built'])}.", f'{len(COUNTRIES)} countries (hot, warm, cold):']
     for k in COUNTRIES:
         q = counts([x for x in LEADS if x['country'] == k])
         out.append(f"- {k}: {q['Hot']}, {q['Warm']}, {q['Cold']}")
-    out.append('By main commodity (hot, warm, cold):')
+    out.append('By commodity (hot, warm, cold). A firm that buys two is counted under both:')
     for k in sorted({x['com'] for x in LEADS}):
-        q = counts([x for x in LEADS if x['com'] == k])
+        q = counts([x for x, _ in find(commodity=k)])   # the same rule as the site's filter
         out.append(f"- {k}: {q['Hot']}, {q['Warm']}, {q['Cold']}")
     out.append('Why the hot ones are hot: ' + ', '.join(f"{w} {sum(1 for x in LEADS if x['stage'] == 'Hot' and w in x['why'])}" for w in WHYS))
     out.append('\nPRICES (World Bank, monthly averages):')
