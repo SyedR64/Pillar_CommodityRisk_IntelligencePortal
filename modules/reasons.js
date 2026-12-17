@@ -1,6 +1,6 @@
 /* Reasons to call: prices that moved, rules with a date, and rooms where the buyers gather. */
-import { Store, dayName, dateRange, pctText, priceLabel, priceText, monthName, COMMODITIES } from '../assets/store.js?v=20261217d';
-import { openLead, leadColumns, move, copy } from './lead.js?v=20261217d';
+import { Store, dayName, dateRange, pctText, priceLabel, priceText, monthName, COMMODITIES } from '../assets/store.js?v=20261217e';
+import { openLead, leadColumns, move, copy } from './lead.js?v=20261217e';
 const COM = { Aluminum: 'Aluminum', Copper: 'Copper', Nickel: 'Nickel', Zinc: 'Zinc', Lead: 'Lead', Tin: 'Tin', 'Coffee, arabica': 'Coffee', 'Coffee, robusta': 'Coffee', Gold: 'Precious metals', Silver: 'Precious metals', Platinum: 'Precious metals', 'Iron ore': 'Steel' };
 
 async function prices({ el, ui, esc, $, $$, charts, inspector }) {

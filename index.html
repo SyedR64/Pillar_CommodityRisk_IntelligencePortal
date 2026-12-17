@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pillar GTM</title>
-<meta name="description" content="Who buys metals and coffee across borders, why to call them this week, and what to say. A concept by Syed Rahman.">
+<meta name="description" content="Who buys metals and coffee across borders, why to call them this week, and what to say. By Syed Rahman.">
 <meta name="author" content="Syed Rahman">
 <meta name="theme-color" content="#f1f2ed">
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
@@ -17,9 +17,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<link rel="stylesheet" href="assets/system.css?v=20261217d">
-<link rel="stylesheet" href="assets/app.css?v=20261217d">
-<link rel="stylesheet" href="assets/pillar.css?v=20261217d">
+<link rel="stylesheet" href="assets/system.css?v=20261217e">
+<link rel="stylesheet" href="assets/app.css?v=20261217e">
+<link rel="stylesheet" href="assets/pillar.css?v=20261217e">
 </head>
 <body data-sys-layout="app">
 <header class="sys-top">
@@ -27,7 +27,6 @@
     <a class="sys-brand" href="#/home/overview" aria-label="Pillar GTM, home"><span class="pl-logo" aria-hidden="true"></span><span class="pl-sub">Growth</span></a>
     <label class="pl-role"><span>Viewing as</span><select id="role" class="sys-input" aria-label="Viewing as"></select></label>
     <div class="sys-top-actions">
-      <span class="pl-concept">Concept by Syed Rahman, not Pillar's official site</span>
       <button class="sys-ask" id="ask-btn" type="button" aria-haspopup="dialog">Ask<span class="sys-kbd" aria-hidden="true">⌘J</span></button>
       <button class="sys-btn sys-btn--ghost sys-btn--icon" id="theme-btn" type="button" aria-label="Switch between light and dark" title="Light or dark"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 0 8 2.5Z" fill="currentColor"/></svg></button>
     </div>
@@ -54,12 +53,12 @@
   <aside id="inspector" class="sys-card" aria-label="Details" aria-hidden="true"></aside>
 </div>
 <script type="module">
-  import { Store } from './assets/store.js?v=20261217d';
-  import { STAGE_COLOR } from './modules/lead.js?v=20261217d';
-  import { App, Theme, esc } from './assets/core.js?v=20261217d';
-  import { Session } from './assets/session.js?v=20261217d';
-  import { Ask } from './assets/ask.js?v=20261217d';
-  import { modules } from './modules/registry.js?v=20261217d';
+  import { Store } from './assets/store.js?v=20261217e';
+  import { STAGE_COLOR } from './modules/lead.js?v=20261217e';
+  import { App, Theme, esc } from './assets/core.js?v=20261217e';
+  import { Session } from './assets/session.js?v=20261217e';
+  import { Ask } from './assets/ask.js?v=20261217e';
+  import { modules } from './modules/registry.js?v=20261217e';
   modules.forEach(m => App.register(m));
   App.alias({ 'tools/map': 'leads/map', 'tools/analytics': 'reasons/prices', 'tools/accounts': 'leads/list', 'tools/tracker': 'outreach/board' });
   App.frame = { openAsk: Ask.open };

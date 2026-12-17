@@ -3,9 +3,6 @@
 .pl-sub{padding-left:12px;border-left:1px solid var(--sys-line-2);font:500 14px/1.3 var(--sys-font);color:var(--sys-mute)}
 .pl-role{display:flex;align-items:center;gap:10px;font:500 13px/1 var(--sys-font);color:var(--sys-mute);white-space:nowrap}
 .pl-role .sys-input{height:34px;min-height:34px;padding:0 30px 0 12px;border-radius:var(--sys-r-pill);font-weight:600;color:var(--sys-ink)}
-.pl-concept{font:500 12.5px/1.2 var(--sys-font);color:var(--sys-mute);white-space:nowrap}
-/* no room in the header on a small screen: the same line closes every page instead */
-@media (max-width:1080px){.pl-concept{display:none}#content::after{content:"Concept by Syed Rahman, not Pillar's official site";display:block;padding:20px 16px 28px;font:500 12.5px/1.4 var(--sys-font);color:var(--sys-mute);text-align:center}}
 @media (max-width:640px){.pl-role>span,.pl-sub,.sys-ask .sys-kbd{display:none}.pl-role .sys-input{max-width:150px}}
 
 .hm{display:flex;flex-direction:column;gap:var(--sys-sp-6);min-width:0;max-width:1120px}

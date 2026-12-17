@@ -1,6 +1,6 @@
 /* What to say to one lead, and when. Every sentence is built from that lead's own record, so nothing is sent that the data
    does not support. The order is the one the plan calls for: signal, email, LinkedIn request, call, LinkedIn message. */
-import { Store, boughtAs, dayName, monthName, priceLabel, dateRange } from './store.js?v=20261217d';
+import { Store, boughtAs, dayName, monthName, priceLabel, dateRange } from './store.js?v=20261217e';
 
 export const STEPS = [
   { id: 'email', name: 'Email', day: 1 }, { id: 'connect', name: 'LinkedIn request', day: 3 },
