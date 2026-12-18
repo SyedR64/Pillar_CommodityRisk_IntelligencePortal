@@ -5,7 +5,9 @@ POST /api/chat     {question, messages:[{role,content}], role?, page?, weights?}
                    status {text} · firms {firms:[{id,name}]} · text {text} · done {usage} · error {code, message}
                    ": ping" comments keep a quiet connection open. Problems before the stream starts are JSON with a status code.
 
-Environment: ANTHROPIC_API_KEY (secret). Optional: PILLAR_MODEL, PILLAR_EFFORT, RL_PER_10MIN (questions per visitor)."""
+Each question and its answer is saved to a private Vercel Blob store (chats/<day>/...), when one is connected.
+
+Environment: ANTHROPIC_API_KEY (secret), BLOB_READ_WRITE_TOKEN (set by the connected store). Optional: PILLAR_MODEL, PILLAR_EFFORT, RL_PER_10MIN (questions per visitor)."""
 import asyncio
 import hashlib
 import json
@@ -15,6 +17,7 @@ import os
 import re
 import sys
 import time
+from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 import anthropic
@@ -79,10 +82,15 @@ def cors(request):
 _seen = {}
 
 
+def visitor(request):
+    """A short code that is the same for one visitor and says nothing about who they are."""
+    ip = request.headers.get('x-real-ip') or (request.client.host if request.client else '')
+    return hashlib.sha256(('pillar:' + ip).encode()).hexdigest()[:24]
+
+
 def check_rate(request):
     """A sliding window per visitor, kept in this instance's memory. Only a hash of the address is held."""
-    ip = request.headers.get('x-real-ip') or (request.client.host if request.client else '')
-    key, now = hashlib.sha256(('pillar:' + ip).encode()).hexdigest()[:24], time.time()
+    key, now = visitor(request), time.time()
     try:
         limit = max(1, int(env('RL_PER_10MIN', '20')))
     except ValueError:
@@ -131,7 +139,7 @@ async def read(request):
     def short(k):
         v = body.get(k)
         return re.sub(r'[^\w ,&.\'-]', '', v)[:60].strip() if isinstance(v, str) else ''
-    return {'messages': turns + [{'role': 'user', 'content': q}], 'role': short('role'), 'page': short('page'), 'weights': G.clean_weights(body.get('weights'))}
+    return {'question': q, 'earlier': sum(1 for t in turns if t['role'] == 'user'), 'messages': turns + [{'role': 'user', 'content': q}], 'role': short('role'), 'page': short('page'), 'weights': G.clean_weights(body.get('weights'))}
 
 
 def system_for(ask):
@@ -143,6 +151,25 @@ def system_for(ask):
     if ask['weights'] is not G.WEIGHTS:
         now += ' They have set their own weights for the score, and find_leads already uses them.'
     return [{'type': 'text', 'text': SYSTEM, 'cache_control': {'type': 'ephemeral'}}, {'type': 'text', 'text': now}]
+
+
+# ── the record ───────────────────────────────────────────────────────────────
+async def keep(ask, text, firms, outcome, used):
+    """Save one question and its answer as a private file. A failure here never reaches the visitor."""
+    if not env('BLOB_READ_WRITE_TOKEN'):
+        return
+    try:
+        from vercel import blob
+        now = datetime.now(timezone.utc)
+        who = ask.get('who') or {}
+        row = {'at': now.isoformat(timespec='seconds'), 'visitor': who.get('id', ''), 'country': who.get('country', ''), 'region': who.get('region', ''), 'city': who.get('city', ''),
+               'view': ask['role'], 'screen': ask['page'], 'earlier_questions': ask['earlier'], 'question': ask['question'], 'answer': text,
+               'firms': sorted({f['name'] for f in firms}), 'outcome': outcome, 'tokens': used}
+        async with asyncio.timeout(8):
+            await blob.put_blob(f"chats/{now:%Y-%m-%d}/{now:%H%M%S}-{who.get('id', 'x')[:8]}.json", json.dumps(row, ensure_ascii=False, indent=1).encode(), access='private',
+                                content_type='application/json', add_random_suffix=True)
+    except Exception as e:   # the chat matters more than its record
+        log.error('the chat was not saved: %s', type(e).__name__)
 
 
 # ── Claude ───────────────────────────────────────────────────────────────────
@@ -188,6 +215,17 @@ def echo(content):
 
 async def answer(ask, manager, stream, put):
     """Stream a step, run the lookups it asked for, repeat. The last step has to answer. Always ends with done or error."""
+    said, named, outcome = [], [], 'cut'
+
+    def put(item, _put=put):
+        nonlocal outcome
+        if item and item['type'] == 'text':
+            said.append(item['text'])
+        elif item and item['type'] == 'firms':
+            named.extend(item['firms'])
+        elif item and item['type'] in ('done', 'error'):
+            outcome = 'answered' if item['type'] == 'done' else item['code']
+        return _put(item)
     end, spoke, used = time.monotonic() + TOTAL_S, False, {'input_tokens': 0, 'output_tokens': 0, 'cache_read_input_tokens': 0, 'cache_creation_input_tokens': 0}
     try:
         async with asyncio.timeout(TOTAL_S):
@@ -229,6 +267,7 @@ async def answer(ask, manager, stream, put):
         p = problem_of(e)
         put({'type': 'error', 'code': p.code, 'message': SAY['cut'] if spoke else p.message})
     except asyncio.CancelledError:
+        outcome = 'left'   # the visitor closed the chat part way
         raise
     except Exception:
         log.exception('the answer loop failed')
@@ -236,6 +275,7 @@ async def answer(ask, manager, stream, put):
     finally:
         if manager is not None:
             await manager.__aexit__(None, None, None)
+        await asyncio.shield(keep(ask, ''.join(said), named, outcome, used))
         put(None)
 
 
@@ -285,6 +325,8 @@ async def chat(request: Request, rest: str = ''):
             raise Problem(503, 'no_key', SAY['no_key'])
         ask = await read(request)
         check_rate(request)
+        g = request.headers.get
+        ask['who'] = {'id': visitor(request), 'country': g('x-vercel-ip-country') or '', 'region': g('x-vercel-ip-country-region') or '', 'city': g('x-vercel-ip-city') or ''}
         manager = open_stream(ask, False)
         try:
             stream = await manager.__aenter__()   # a refused key or an outage becomes a status code, so the page can fall back
