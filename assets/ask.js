@@ -1,11 +1,11 @@
 /* Ask: the chat panel. Claude answers when the server has a key (chat.js). answer() below is the backup: no model and no key,
    each answer is a lookup in the site's own data. The order of its checks matters: a named company first, then events, rules,
    prices, sources, leads. */
-import { App, esc } from './core.js?v=20261217j';
-import { Session } from './session.js?v=20261217j';
-import { Chat, toHtml } from './chat.js?v=20261217j';
-import { Store, COMMODITIES, DEFAULT_WEIGHTS, SRC, dateRange, dayName, pctText, priceLabel } from './store.js?v=20261217j';
-import { asText } from './drafts.js?v=20261217j';
+import { App, esc } from './core.js?v=20261217k';
+import { Session } from './session.js?v=20261217k';
+import { Chat, toHtml } from './chat.js?v=20261217k';
+import { Store, COMMODITIES, DEFAULT_WEIGHTS, SRC, dateRange, dayName, pctText, priceLabel } from './store.js?v=20261217k';
+import { asText } from './drafts.js?v=20261217k';
 
 const $ = (s, r = document) => r.querySelector(s);
 const WORDS = { Aluminum: /alumin|aluminium/, Copper: /copper|cathode/, Nickel: /nickel|stainless/, Zinc: /zinc/, Lead: /\blead (metal|buyer|importer|scrap)|\blead-acid/, Tin: /\btin\b|solder/, Steel: /steel|\biron\b/, 'Precious metals': /gold|silver|platin|pallad|precious|bullion/, 'Battery metals': /lithium|cobalt|batter/, 'Mixed metals': /mixed metal/, Coffee: /coffee|arabica|robusta|roaster/ };
@@ -87,7 +87,7 @@ export const Ask = {
   /** One question: the AI if it is on, the site's own lookups if it is not or if it cannot start. */
   async run(q) {
     stop?.abort(); const past = history(), t = { q, text: '', firms: [], status: 'Thinking', busy: true }, ctl = new AbortController(); turns.push(t); stop = ctl; Ask.paint(true);
-    let live = false;
+    let live = false; window.va?.('pageview', { path: '/chat-question' });   // counts that a question was asked, never what it said
     try {
       [live] = await Promise.all([Chat.live(), Store.ready(), Session.ready()]);
       if (live && !ctl.signal.aborted) await Chat.ask({ question: q, messages: past, role: Session.role().title, page: document.title.split(' · ')[0], ...(ownWeights() ? { weights: Store.weights } : {}) }, e => {
@@ -119,6 +119,6 @@ export const Ask = {
     if (b.dataset.ask) return Ask.run(b.dataset.ask);
     const r = b.dataset.firm ? { lead: Store.byId.get(b.dataset.firm) } : turns[+b.dataset.t]?.rows[+b.dataset.i]; if (!r) return;
     if (r.ask) return Ask.run(r.ask);
-    $('.ask-bg')._close(); if (r.lead) (await import('../modules/lead.js?v=20261217j')).openLead(r.lead); else if (r.href) location.hash = App.resolve(r.href).hash;
+    $('.ask-bg')._close(); if (r.lead) (await import('../modules/lead.js?v=20261217k')).openLead(r.lead); else if (r.href) location.hash = App.resolve(r.href).hash;
   },
 };
