@@ -18,7 +18,7 @@ import re
 import sys
 import time
 from datetime import datetime, timezone
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 import anthropic
 from fastapi import FastAPI, Request
@@ -326,7 +326,7 @@ async def chat(request: Request, rest: str = ''):
         ask = await read(request)
         check_rate(request)
         g = request.headers.get
-        ask['who'] = {'id': visitor(request), 'country': g('x-vercel-ip-country') or '', 'region': g('x-vercel-ip-country-region') or '', 'city': g('x-vercel-ip-city') or ''}
+        ask['who'] = {'id': visitor(request), 'country': g('x-vercel-ip-country') or '', 'region': g('x-vercel-ip-country-region') or '', 'city': unquote(g('x-vercel-ip-city') or '')}
         manager = open_stream(ask, False)
         try:
             stream = await manager.__aenter__()   # a refused key or an outage becomes a status code, so the page can fall back
